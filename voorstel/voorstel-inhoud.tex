@@ -41,7 +41,7 @@ Hier beschrijf je de \emph{state-of-the-art} rondom je gekozen onderzoeksdomein,
 
 Je mag de titel van deze sectie ook aanpassen (literatuurstudie, stand van zaken, enz.). Zijn er al gelijkaardige onderzoeken gevoerd? Wat concluderen ze? Wat is het verschil met jouw onderzoek?
 
-Verwijs bij elke introductie van een term of bewering over het domein naar de vakliteratuur, bijvoorbeeld~\autocite{Hykes2013}! Denk zeker goed na welke werken je refereert en waarom.
+% Verwijs bij elke introductie van een term of bewering over het domein naar de vakliteratuur, bijvoorbeeld~\autocite{Hykes2013}! Denk zeker goed na welke werken je refereert en waarom.
 
 Draag zorg voor correcte literatuurverwijzingen! Een bronvermelding hoort thuis \emph{binnen} de zin waar je je op die bron baseert, dus niet er buiten! Maak meteen een verwijzing als je gebruik maakt van een bron. Doe dit dus \emph{niet} aan het einde van een lange paragraaf. Baseer nooit teveel aansluitende tekst op eenzelfde bron.
 
@@ -60,17 +60,148 @@ Je mag deze sectie nog verder onderverdelen in subsecties als dit de structuur v
 \section{Methodologie}%
 \label{sec:methodologie}
 
-Hier beschrijf je hoe je van plan bent het onderzoek te voeren. Welke onderzoekstechniek ga je toepassen om elk van je onderzoeksvragen te beantwoorden? Gebruik je hiervoor literatuurstudie, interviews met belanghebbenden (bv.~voor requirements-analyse), experimenten, simulaties, vergelijkende studie, risico-analyse, PoC, \ldots?
+% Checklist uit het sjabloon:
+% - welke onderzoekstechniek per onderzoeksvraag?
+% - past het binnen een type bachelorproef uit Research Methods? Stappen zichtbaar?
+% - objectieve, meetbare resultaten (geen enquêtes)
+% - voldoende technische diepgang
+% - gebruikte tools (hardware, software, diensten)
+% - tijdschatting + deliverables per fase
 
-Valt je onderwerp onder één van de typische soorten bachelorproeven die besproken zijn in de lessen Research Methods (bv.\ vergelijkende studie of risico-analyse)? Zorg er dan ook voor dat we duidelijk de verschillende stappen terug vinden die we verwachten in dit soort onderzoek!
+Dit onderzoek is opgezet als een \emph{business case} met een vergelijkende studie en een proof-of-concept. Vertrekkende vanuit de huidige situatie bij NextSDS worden enkele alternatieve opslagtechnieken geselecteerd, opgezet en onder gelijke omstandigheden met elkaar vergeleken. Op basis van de meetresultaten en een kostenanalyse wordt een onderbouwd advies geformuleerd. Het onderzoek verloopt in de volgende fasen.
 
-Vermijd onderzoekstechnieken die geen objectieve, meetbare resultaten kunnen opleveren. Enquêtes, bijvoorbeeld, zijn voor een bachelorproef informatica meestal \textbf{niet geschikt}. De antwoorden zijn eerder meningen dan feiten en in de praktijk blijkt het ook bijzonder moeilijk om voldoende respondenten te vinden. Studenten die een enquête willen voeren, hebben meestal ook geen goede definitie van de populatie, waardoor ook niet kan aangetoond worden dat eventuele resultaten representatief zijn.
+\subsection{Analyse van de huidige situatie}%
+\label{subsec:analyse}
 
-Uit dit onderdeel moet duidelijk naar voor komen dat je bachelorproef ook technisch voldoen\-de diepgang zal bevatten. Het zou niet kloppen als een bachelorproef informatica ook door bv.\ een student marketing zou kunnen uitgevoerd worden.
+In een eerste fase wordt de huidige tabel \texttt{document\_index} grondig geanalyseerd. Daarbij worden de beperkingen en requirements in kaart gebracht, niet enkel vanuit de applicatie zelf, maar ook op het vlak van:
 
-Je beschrijft ook al welke tools (hardware, software, diensten, \ldots) je denkt hiervoor te gebruiken of te ontwikkelen.
+\begin{itemize}
+  \item \textbf{aanpasbaarheid van de structuur:} hoe eenvoudig kunnen nieuwe velden of secties van een veiligheidsinformatieblad toegevoegd worden?
+  \item \textbf{beveiliging:} de huidige toegangscontrole via \emph{Row Level Security} (RLS) in Supabase, en welke eisen een alternatief daaraan moet voldoen;
+  \item \textbf{soorten data:} welke gegevens worden opgeslagen (gestructureerd, semi-gestructureerd, vrije tekst) en hoe worden ze bevraagd;
+  \item \textbf{huidige knelpunten:} trage queries, grote rijen en het gebruik van JSONB-kolommen, waarvan bekend is dat ze bij grote documenten prestatieproblemen kunnen veroorzaken door TOAST-opslag en het ontbreken van statistieken voor de queryplanner~\autocite{Ramsey2025, Robinson2016}.
+\end{itemize}
 
-Probeer ook een tijdschatting te maken. Hoe lang zal je met elke fase van je onderzoek bezig zijn en wat zijn de concrete \emph{deliverables} in elke fase?
+De requirements worden opgesteld in samenspraak met de ontwikkelaars van NextSDS en geprioriteerd volgens de MoSCoW-methode.
+
+\textbf{Deliverable:} een beschrijving van de huidige situatie en een geprioriteerde lijst van functionele en niet-functionele requirements.
+
+\subsection{Selectie van kandidaten}%
+\label{subsec:kandidaten}
+
+Op basis van de requirements uit de analysefase worden opslagtechnieken geselecteerd die een mogelijke oplossing bieden. De voorlopige kandidaten zijn:
+
+\begin{itemize}
+  \item een \textbf{hybride PostgreSQL-model}, waarbij vaak bevraagde velden relationeel worden opgeslagen en de overige gegevens in JSONB;
+  \item een volledig \textbf{genormaliseerd relationeel model};
+  \item een \textbf{documentdatabank}, waarbij het ontwerp gebaseerd wordt op bestaande richtlijnen voor documentgeoriënteerde databanken~\autocite{Carey2025}.
+\end{itemize}
+
+Kandidaten die niet aan de \emph{must have}-requirements voldoen, vallen af. % TODO: lijst eventueel aanvullen na de analyse
+
+\textbf{Deliverable:} een gemotiveerde shortlist van kandidaten.
+
+\subsection{Opstellen van de benchmark}%
+\label{subsec:benchmark}
+
+Om de kandidaten objectief te kunnen vergelijken, wordt een benchmark opgesteld. Hiervoor wordt een representatieve testdataset samengesteld op basis van bestaande veiligheidsinformatiebladen, en worden de meetcriteria vastgelegd:
+
+\begin{itemize}
+  \item de uitvoeringstijd van queries;
+  \item de hoeveelheid data per request;
+  \item de laadtijd van een pagina in de applicatie;
+  \item de overhead van een schemawijziging;
+  \item het gebruikte opslaggeheugen.
+\end{itemize}
+
+De opzet van de benchmark baseert zich op eerdere vergelijkende studies tussen relationele en NoSQL-databanken~\autocite{Khan2023, Urnikiene2026}. Om de betrouwbaarheid te garanderen, wordt elke meting meerdere keren herhaald op dezelfde hardware, en worden zowel de mediaan als het 95e percentiel gerapporteerd.
+
+\textbf{Deliverable:} een testdataset en een gedocumenteerd benchmarkplan.
+
+\subsection{Opzetten van de kandidaten}%
+\label{subsec:opzet}
+
+Voor elke kandidaat wordt een proof-of-concept opgezet:
+
+\begin{enumerate}
+  \item het ontwerpen van het schema: tabellen of collecties, velden, datatypes, relaties of nesting, indexen, \ldots;
+  \item het mappen van de testdata naar dit schema;
+  \item het vullen (\emph{seeden}) van de databank met de testdata.
+\end{enumerate}
+
+\textbf{Deliverable:} een werkende, gevulde opstelling per kandidaat, met de scripts om deze te reproduceren.
+
+\subsection{Integratie in de applicatie}%
+\label{subsec:integratie}
+
+Om metingen in realistische omstandigheden uit te voeren, worden de kandidaten in (een testversie van) de NextSDS-applicatie geïntegreerd:
+
+\begin{enumerate}
+  \item leesrequests worden omgeleid naar de kandidaat;
+  \item in de applicatie wordt code toegevoegd om de benchmarkcriteria te meten, zoals laadtijd en grootte van de responses;
+  \item aan de kant van de databank worden metingen uitgevoerd, bijvoorbeeld met \texttt{EXPLAIN ANALYZE} en \texttt{pg\_stat\_statements} voor PostgreSQL.
+\end{enumerate}
+
+\textbf{Deliverable:} meetresultaten van alle kandidaten volgens het benchmarkplan.
+
+\subsection{Vergelijking}%
+\label{subsec:vergelijking}
+
+Alle meetresultaten worden verzameld en geanalyseerd. De resultaten worden gevisualiseerd in grafieken die per criterium de kandidaten naast elkaar zetten, zodat de verschillen in één oogopslag duidelijk zijn.
+
+\textbf{Deliverable:} een analyse van de resultaten met ondersteunende visualisaties.
+
+\subsection{Kostenanalyse}%
+\label{subsec:kosten}
+
+Naast prestaties wordt per kandidaat ook de totale kost in kaart gebracht. Dit is niet enkel financieel (bv.\ hosting en licenties), maar omvat ook:
+
+\begin{itemize}
+  \item de complexiteit van de integratie in de bestaande applicatie;
+  \item het onderhoud op lange termijn;
+  \item het risico op verouderde of niet langer ondersteunde technologie.
+\end{itemize}
+
+Samen met de resultaten van de vergelijking leidt dit tot een advies aan NextSDS.
+
+\textbf{Deliverable:} een kosten-batenanalyse en een onderbouwd advies.
+
+\subsection{Integratieplan}%
+\label{subsec:integratieplan}
+
+Enkel als uit het onderzoek blijkt dat een kandidaat haalbaar is en een duidelijke verbetering biedt, wordt een plan opgesteld om deze oplossing stapsgewijs in de productieomgeving van NextSDS te integreren, inclusief de migratie van bestaande data.
+
+\textbf{Deliverable:} een integratieplan (optioneel).
+
+\subsection{Tools}%
+\label{subsec:tools}
+
+% TODO: aanvullen/aanpassen naargelang de gekozen kandidaten
+Voor dit onderzoek worden onder meer de volgende tools gebruikt: PostgreSQL en Supabase (huidige omgeving en relationele kandidaten), een documentdatabank zoals MongoDB, \texttt{EXPLAIN ANALYZE} en \texttt{pg\_stat\_statements} voor metingen aan de databankkant, de ontwikkelaarstools van de browser voor metingen van laadtijden, en Python of een spreadsheet voor de analyse en visualisatie van de resultaten.
+
+\subsection{Tijdschatting}%
+\label{subsec:tijdschatting}
+
+% TODO: aanpassen aan de werkelijke planning en duur van de bachelorproef
+\begin{table}[h]
+  \centering
+  \begin{tabular}{@{}lr@{}}
+    \toprule
+    \textbf{Fase}                       & \textbf{Duur} \\
+    \midrule
+    Analyse van de huidige situatie     & 2 weken \\
+    Selectie van kandidaten             & 1 week \\
+    Opstellen van de benchmark          & 1 week \\
+    Opzetten van de kandidaten          & 3 weken \\
+    Integratie in de applicatie         & 2 weken \\
+    Vergelijking                        & 1 week \\
+    Kostenanalyse en advies             & 1 week \\
+    Integratieplan (optioneel)          & 1 week \\
+    \bottomrule
+  \end{tabular}
+  \caption{Voorlopige tijdschatting per fase.}
+  \label{tab:tijdschatting}
+\end{table}
 
 %---------- Verwachte resultaten ----------------------------------------------
 \section{Verwacht resultaat, conclusie}%
