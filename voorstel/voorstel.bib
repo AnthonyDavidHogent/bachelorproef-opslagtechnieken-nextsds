@@ -1,31 +1,70 @@
 % Encoding: UTF-8
 
-@Article{SabiEtAl2016,
-  author       = {Sabi, Humphrey M. and Uzoka, Faith-Michael E. and Langmia, Kehbuma and Njeh, Felix M.},
-  title        = {Conceptualizing a model for adoption of cloud computing in education},
-  journaltitle = {International Journal of Information Management},
-  year         = {2016},
-  volume       = {36},
+@Online{Ramsey2025,
+  author = {Ramsey, Paul},
+  date   = {2025-02-25},
+  title  = {Postgres JSONB Columns and TOAST: A Performance Guide},
+  url    = {https://www.snowflake.com/en/blog/engineering/postgres-jsonb-columns-and-toast/},
+  note   = {Clear explanation on the TOAST concept inside Postgres. TOAST tax being the lead cause of slowness. Indexing on jsonb fields.},
+}
+
+@Online{Robinson2016,
+  author = {Robinson, Dan},
+  date   = {2016-09-01},
+  title  = {When To Avoid JSONB In A PostgreSQL Schema},
+  url    = {https://www.heap.io/blog/when-to-avoid-jsonb-in-a-postgresql-schema},
+  note   = {Postgres doesn't infer an auto query plan based on field statistics, because this isn't supported for jsonb. No efficiency features are available for json, like deduplicating.},
+}
+
+@Online{PGDG2026,
+  author = {{The PostgreSQL Global Development Group}},
+  date   = {2026},
+  title  = {PostgreSQL documentation: JSON types},
+  url    = {https://www.postgresql.org/docs/current/datatype-json.html},
+  note   = {Difference between json and jsonb.},
+}
+
+@Online{PGDG2026a,
+  author = {{The PostgreSQL Global Development Group}},
+  date   = {2026},
+  title  = {PostgreSQL documentation: TOAST},
+  url    = {https://www.postgresql.org/docs/current/storage-toast.html},
+}
+
+@Report{Carey2025,
+  author      = {Carey, Michael; Alkowaileet, Wail; Digeronimo, Nick; Gupta, Peeyush; Smotra, Sachin; Westmann, Till},
+  date        = {2025},
+  institution = {VLDB Very Large Data Bases},
+  title       = {Towards Principled, Practical Document Database Design},
+  type        = {resreport},
+  note        = {Could be used to compare current practices in app with researched best practices.},
+  url         = {https://www.vldb.org/pvldb/volumes/18/paper/Towards Principled, Practical Document Database Design},
+}
+
+@Article{Urnikiene2026,
+  author       = {Urnikienė, Jovita and Steponavičienė, Vaida and Atanasov, Svetoslav},
+  date         = {2026-02},
+  journaltitle = {Big Data and Cognitive Computing},
+  title        = {Comparative Read Performance Analysis of PostgreSQL and MongoDB in E-Commerce: An Empirical Study of Filtering and Analytical Queries},
+  doi          = {10.3390/bdcc10020066},
+  issn         = {2504-2289},
   number       = {2},
-  pages        = {183--191},
-  doi          = {10.1016/j.ijinfomgt.2015.11.010},
-  url          = {http://www.sciencedirect.com/science/article/pii/S0268401215001115},
+  pages        = {66},
+  volume       = {10},
+  publisher    = {MDPI AG},
 }
 
-@Online{LewisFowler2014,
-  author    = {Lewis, James and Fowler, Martin},
-  title     = {Microservices: a definition of this new architectural term},
-  date      = {2014-03-25},
-  url       = {http://martinfowler.com/articles/microservices.html},
-  urldate   = {2016-09-01},
-}
-
-@Online{Hykes2013,
-  author    = {Solomon Hykes},
-  title     = {The future of Linux Containers (PyCon 2013)},
-  date      = {2013-03-21},
-  url       = {https://www.youtube.com/watch?v=wW9CAH9nSLs},
-  urldate   = {2016-09-01},
+@Article{Khan2023,
+  author       = {Khan, Wisal and Kumar, Teerath and Zhang, Cheng and Raj, Kislay and Roy, Arunabha M. and Luo, Bin},
+  date         = {2023-05},
+  journaltitle = {Big Data and Cognitive Computing},
+  title        = {SQL and NoSQL Database Software Architecture Performance Analysis and Assessments—A Systematic Literature Review},
+  doi          = {10.3390/bdcc7020097},
+  issn         = {2504-2289},
+  number       = {2},
+  pages        = {97},
+  volume       = {7},
+  publisher    = {MDPI AG},
 }
 
 @Comment{jabref-meta: databaseType:biblatex;}
