@@ -15,22 +15,68 @@
 \section{Inleiding}%
 \label{sec:inleiding}
 
-Waarover zal je bachelorproef gaan? Introduceer het thema en zorg dat volgende zaken zeker duidelijk aanwezig zijn:
+% Waarover zal je bachelorproef gaan? Introduceer het thema en zorg dat volgende zaken zeker duidelijk aanwezig zijn:
 
-\begin{itemize}
-  \item kaderen thema
-  \item de doelgroep
-  \item de probleemstelling en (centrale) onderzoeksvraag
-  \item de onderzoeksdoelstelling
-\end{itemize}
+% \begin{itemize}
+%   \item kaderen thema
+%   \item de doelgroep
+%   \item de probleemstelling en (centrale) onderzoeksvraag
+%   \item de onderzoeksdoelstelling
+% \end{itemize}
 
-Denk er aan: een typische bachelorproef is \textit{toegepast onderzoek}, wat betekent dat je start vanuit een concrete probleemsituatie in bedrijfscontext, een \textbf{casus}. Het is belangrijk om je onderwerp goed af te bakenen: je gaat voor die \textit{ene specifieke probleemsituatie} op zoek naar een goede oplossing, op basis van de huidige kennis in het vakgebied.
+% Denk er aan: een typische bachelorproef is \textit{toegepast onderzoek}, wat betekent dat je start vanuit een concrete probleemsituatie in bedrijfscontext, een \textbf{casus}. Het is belangrijk om je onderwerp goed af te bakenen: je gaat voor die \textit{ene specifieke probleemsituatie} op zoek naar een goede oplossing, op basis van de huidige kennis in het vakgebied.
 
-De doelgroep moet ook concreet en duidelijk zijn, dus geen algemene of vaag gedefinieerde groepen zoals \emph{bedrijven}, \emph{developers}, \emph{Vlamingen}, enz. Je richt je in elk geval op it-professionals, een bachelorproef is geen populariserende tekst. Eén specifiek bedrijf (die te maken hebben met een concrete probleemsituatie) is dus beter dan \emph{bedrijven} in het algemeen.
+% De doelgroep moet ook concreet en duidelijk zijn, dus geen algemene of vaag gedefinieerde groepen zoals \emph{bedrijven}, \emph{developers}, \emph{Vlamingen}, enz. Je richt je in elk geval op it-professionals, een bachelorproef is geen populariserende tekst. Eén specifiek bedrijf (die te maken hebben met een concrete probleemsituatie) is dus beter dan \emph{bedrijven} in het algemeen.
 
-Formuleer duidelijk de onderzoeksvraag! De begeleiders lezen nog steeds te veel voorstellen waarin we geen onderzoeksvraag terugvinden.
+% Formuleer duidelijk de onderzoeksvraag! De begeleiders lezen nog steeds te veel voorstellen waarin we geen onderzoeksvraag terugvinden.
 
-Schrijf ook iets over de doelstelling. Wat zie je als het concrete eindresultaat van je onderzoek, naast de uitgeschreven scriptie? Is het een proof-of-concept, een rapport met aanbevelingen, \ldots Met welk eindresultaat kan je je bachelorproef als een succes beschouwen?
+% Schrijf ook iets over de doelstelling. Wat zie je als het concrete eindresultaat van je onderzoek, naast de uitgeschreven scriptie? Is het een proof-of-concept, een rapport met aanbevelingen, \ldots Met welk eindresultaat kan je je bachelorproef als een succes beschouwen?
+
+Chemische preventie omvat alle maatregelen die een bedrijf neemt om schade door gevaarlijke chemische producten aan mens en milieu te voorkomen. Daarvoor moet het bedrijf weten welke producten het in huis heeft, welke gevaren ze inhouden en hoe ze veilig gebruikt, opgeslagen en vervoerd worden. Die informatie staat in het veiligheidsinformatieblad (\emph{Safety Data Sheet}, SDS) van elk product. Volgens lokale en internationale wetgeving moeten bedrijven die bladen beschikbaar en actueel houden. NextSDS is een SaaS-bedrijf dat dit beheer vereenvoudigt voor bedrijven met een groot aantal chemische producten, zodat zij in overeenstemming blijven met de wetgeving.
+
+Per product bewaart NextSDS een dataobject dat de gegevens uit het veiligheidsinformatieblad normaliseert en uitbreidt. Het bevat onder meer de H- en P-zinnen, meetwaarden zoals het vlampunt, de transportclassificatie en de blootstellingsclassificatie. Dit object heeft een diepe hiërarchische structuur en wordt door de webapplicatie op verschillende manieren en in meerdere pagina's gebruikt.
+
+\paragraph{Probleemstelling}
+
+Het dataobject wordt in de databank (Supabase, gebaseerd op PostgreSQL) opgeslagen in één enkel veld van het type \texttt{jsonb}, met een gemiddelde grootte van 52,26~KiB. Sommige klanten beheren meer dan 1000 producten. Telkens wanneer een product getoond wordt, wordt het volledige object ingeladen, ook wanneer slechts enkele datapunten nodig zijn. Dit heeft een aanzienlijke impact op de performantie, zelfs voor eenvoudige functionaliteiten zoals het sorteren en filteren van een productlijst.
+
+\paragraph{Doelgroep}
+
+De doelgroep van dit onderzoek is het ontwikkelteam van NextSDS, dat verantwoordelijk is voor de architectuur en de databank van het platform.
+
+\paragraph{Onderzoeksvragen}
+
+De centrale onderzoeksvraag luidt:
+
+\begin{quote}
+  \emph{Welke opslagstrategie of -technologie is het meest geschikt voor het SDS-dataobject van NextSDS, rekening houdend met performantie, schemaflexibiliteit, bevraagbaarheid en integratie met het bestaande platform?}
+\end{quote}
+
+De deelvragen met betrekking tot het \textbf{probleemdomein} zijn:
+
+\begin{enumerate}
+  \renewcommand{\labelenumi}{P\arabic{enumi}.}
+  \item Hoe is het huidige dataobject opgebouwd, en welke onderdelen ervan worden het vaakst opgevraagd door de webapplicatie?
+  \item Wat is de huidige performantie (querytijd, payloadgrootte en laadtijd) bij het tonen, sorteren en filteren van grote productlijsten?
+  \item Welke beperkingen brengt de opslag van een groot \texttt{jsonb}-veld in PostgreSQL met zich mee, bijvoorbeeld op het vlak van indexering, bevraagbaarheid en het inladen van overbodige data?
+  \item Aan welke functionele, technische en wettelijke vereisten moet een alternatieve opslagstrategie of -technologie voldoen?
+\end{enumerate}
+
+De deelvragen met betrekking tot het \textbf{oplossingsdomein} zijn:
+
+\begin{enumerate}
+  \renewcommand{\labelenumi}{O\arabic{enumi}.}
+  \item Welke opslagstrategieën en -technologieën zijn geschikt voor diep hiërarchische data, zoals een genormaliseerd relationeel model, een hybride relationeel model met \texttt{jsonb}, een documentdatabank, een zoekengine of een cachelaag?
+  \item Aan de hand van welke criteria worden de strategieën vergeleken, zoals performantie, schemaflexibiliteit, bevraagbaarheid, integratie, onderhoudbaarheid en kosten?
+  \item Hoe wordt het dataobject binnen elke strategie opgeslagen, en hoe strikt is het schema: in welke mate kunnen objecten met een afwijkende interne structuur toegevoegd worden zonder het schema aan te passen?
+  \item Hoe kan de data binnen elke strategie bevraagd worden, met name voor het sorteren, filteren en ophalen van enkel de benodigde datapunten?
+  \item Hoe integreert elke strategie met de bestaande technologieën van het platform, en hoe zou ze naast die technologieën gebruikt worden?
+  \item Hoe presteren de geselecteerde strategieën in een proof-of-concept met realistische data, vergeleken met de huidige situatie?
+\end{enumerate}
+
+\paragraph{Doelstelling}
+
+Het doel van dit onderzoek is NextSDS een onderbouwd advies te geven over de opslag van het SDS-dataobject. Het concrete eindresultaat bestaat uit een proof-of-concept per geselecteerde kandidaat, een vergelijking van die kandidaten op basis van metingen met realistische data, en een kosten-batenanalyse. Het onderzoek is geslaagd wanneer de metingen aantonen of en in welke mate een kandidaat de querytijd, de hoeveelheid data per request en de laadtijd verbetert ten opzichte van de huidige situatie, zodat NextSDS op basis daarvan een gefundeerde keuze kan maken. Als een kandidaat haalbaar blijkt, wordt het advies aangevuld met een integratieplan.
 
 %---------- Stand van zaken ---------------------------------------------------
 
@@ -104,7 +150,7 @@ Kandidaten die niet aan de \emph{must have}-requirements voldoen, vallen af. % T
 \subsection{Opstellen van de benchmark}%
 \label{subsec:benchmark}
 
-Om de kandidaten objectief te kunnen vergelijken, wordt een benchmark opgesteld. Hiervoor wordt een effectieve testdataset genomen vanuit de huidige databank van NextSDS. Met de data zal een selectie van meetcriteria worden bepaald, zoals:
+Om de kandidaten objectief te kunnen vergelijken, wordt een benchmark opgesteld. Hiervoor wordt een effectieve testdataset genomen vanuit de huidige databank van NextSDS. De datasets zullen ook andere grootheden aannemen om schaalbaarheid in betrekking te nemen, beginnend bij 1000 records en groeiend tot 5000 en 10000 records. Met de data zal een selectie van meetcriteria worden bepaald, zoals:
 
 \begin{itemize}
   \item de uitvoeringstijd van queries
@@ -175,7 +221,6 @@ Enkel als het onderzoek vaststelt dat een kandidaat haalbaar is en een duidelijk
 \subsection{Tijdschatting}%
 \label{subsec:tijdschatting}
 
-% TODO: aanpassen aan de werkelijke planning en duur van de bachelorproef
 \begin{table}[h]
   \centering
   \begin{tabular}{@{}lr@{}}
@@ -200,9 +245,9 @@ Enkel als het onderzoek vaststelt dat een kandidaat haalbaar is en een duidelijk
 \section{Verwacht resultaat, conclusie}%
 \label{sec:verwachte_resultaten}
 
-Hier beschrijf je welke resultaten je verwacht. Als je metingen en simulaties uitvoert, kan je hier al mock-ups maken van de grafieken samen met de verwachte conclusies. Benoem zeker al je assen en de onderdelen van de grafiek die je gaat gebruiken. Dit zorgt ervoor dat je concreet weet welk soort data je moet verzamelen en hoe je die moet meten.
+% Hier beschrijf je welke resultaten je verwacht. Als je metingen en simulaties uitvoert, kan je hier al mock-ups maken van de grafieken samen met de verwachte conclusies. Benoem zeker al je assen en de onderdelen van de grafiek die je gaat gebruiken. Dit zorgt ervoor dat je concreet weet welk soort data je moet verzamelen en hoe je die moet meten.
 
-Wat heeft de doelgroep van je onderzoek aan het resultaat? Op welke manier zorgt jouw bachelorproef voor een meerwaarde?
+% Wat heeft de doelgroep van je onderzoek aan het resultaat? Op welke manier zorgt jouw bachelorproef voor een meerwaarde?
 
-Hier beschrijf je wat je verwacht uit je onderzoek, met de motivatie waarom. Het is \textbf{niet} erg indien uit je onderzoek andere resultaten en conclusies vloeien dan dat je hier beschrijft: het is dan juist interessant om te onderzoeken waarom jouw hypothesen niet overeenkomen met de resultaten.
+% Hier beschrijf je wat je verwacht uit je onderzoek, met de motivatie waarom. Het is \textbf{niet} erg indien uit je onderzoek andere resultaten en conclusies vloeien dan dat je hier beschrijft: het is dan juist interessant om te onderzoeken waarom jouw hypothesen niet overeenkomen met de resultaten.
 
