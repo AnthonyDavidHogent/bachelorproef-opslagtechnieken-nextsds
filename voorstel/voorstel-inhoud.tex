@@ -32,13 +32,13 @@
 
 % Schrijf ook iets over de doelstelling. Wat zie je als het concrete eindresultaat van je onderzoek, naast de uitgeschreven scriptie? Is het een proof-of-concept, een rapport met aanbevelingen, \ldots Met welk eindresultaat kan je je bachelorproef als een succes beschouwen?
 
-Chemische preventie omvat alle maatregelen die een bedrijf neemt om schade door gevaarlijke chemische producten aan mens en milieu te voorkomen. Daarvoor moet het bedrijf weten welke producten het in huis heeft, welke gevaren ze inhouden en hoe ze veilig gebruikt, opgeslagen en vervoerd worden. Die informatie staat in het veiligheidsinformatieblad (\emph{Safety Data Sheet}, SDS) van elk product. Volgens lokale en internationale wetgeving moeten bedrijven die bladen beschikbaar en actueel houden. NextSDS is een SaaS-bedrijf dat dit beheer vereenvoudigt voor bedrijven met een groot aantal chemische producten, zodat zij in overeenstemming blijven met de wetgeving.
+Chemische preventie omvat alle maatregelen die een bedrijf neemt om schade door gevaarlijke chemische producten aan mensen en milieu te voorkomen. De maatregelen staan gedefinieerd in het veiligheidsinformatieblad (\emph{Safety Data Sheet}, SDS) van elk product en staan gericht op inventarisatie, opslag, transport en gebruik van de chemische stof in kwestie. Volgens lokale en internationale wetgeving moeten bedrijven die documenten beschikbaar en actueel houden en dat maakt het een continu probleem. NextSDS is een SaaS-bedrijf dat het beheer vereenvoudigt voor bedrijven met een groot aantal chemische producten, zodat zij in overeenstemming blijven met de wetgeving.
 
 Per product bewaart NextSDS een dataobject dat de gegevens uit het veiligheidsinformatieblad normaliseert en uitbreidt. Het bevat onder meer de H- en P-zinnen, meetwaarden zoals het vlampunt, de transportclassificatie en de blootstellingsclassificatie. Dit object heeft een diepe hiërarchische structuur en wordt door de webapplicatie op verschillende manieren en in meerdere pagina's gebruikt.
 
 \paragraph{Probleemstelling}
 
-Het dataobject wordt in de databank (Supabase, gebaseerd op PostgreSQL) opgeslagen in één enkel veld van het type \texttt{jsonb}, met een gemiddelde grootte van 52,26~KiB. Sommige klanten beheren meer dan 1000 producten. Telkens wanneer een product getoond wordt, wordt het volledige object ingeladen, ook wanneer slechts enkele datapunten nodig zijn. Dit heeft een aanzienlijke impact op de performantie, zelfs voor eenvoudige functionaliteiten zoals het sorteren en filteren van een productlijst.
+Het dataobject wordt in de databank (Supabase, een databanksysteem gebaseerd op PostgreSQL) opgeslagen in één enkel veld binnenin een tabel, via een \texttt{jsonb} structuur. \texttt{jsonb} is een datatype van PostgreSQL dat een JSON-document in een binair formaat opslaat, vandaar dat er meerdere datapunten kunnen worden opgeslagen zonder er nood is aan een veld per datapunt. Sommige klanten beheren meer dan 1000 producten en telkens wanneer een product getoond wordt, wordt het volledige object ingeladen, ook wanneer slechts enkele datapunten nodig zijn. Dit heeft een aanzienlijke impact op de performantie, zelfs voor eenvoudige functionaliteiten zoals het sorteren en filteren van een productlijst.
 
 \paragraph{Doelgroep}
 
@@ -46,7 +46,7 @@ De doelgroep van dit onderzoek is het ontwikkelteam van NextSDS, dat verantwoord
 
 \paragraph{Onderzoeksvragen}
 
-De centrale onderzoeksvraag luidt:
+De onderzoeksvraag wordt gesteld als volgt:
 
 \begin{quote}
   \emph{Welke opslagstrategie of -technologie is het meest geschikt voor het SDS-dataobject van NextSDS, rekening houdend met performantie, schemaflexibiliteit, bevraagbaarheid en integratie met het bestaande platform?}
@@ -58,25 +58,25 @@ De deelvragen met betrekking tot het \textbf{probleemdomein} zijn:
   \renewcommand{\labelenumi}{P\arabic{enumi}.}
   \item Hoe is het huidige dataobject opgebouwd, en welke onderdelen ervan worden het vaakst opgevraagd door de webapplicatie?
   \item Wat is de huidige performantie (querytijd, payloadgrootte en laadtijd) bij het tonen, sorteren en filteren van grote productlijsten?
-  \item Welke beperkingen brengt de opslag van een groot \texttt{jsonb}-veld in PostgreSQL met zich mee, bijvoorbeeld op het vlak van indexering, bevraagbaarheid en het inladen van overbodige data?
-  \item Aan welke functionele, technische en wettelijke vereisten moet een alternatieve opslagstrategie of -technologie voldoen?
+  \item Welke beperkingen komen voor met de opslag van een groot \texttt{jsonb}-veld in PostgreSQL, bijvoorbeeld op het vlak van indexering, bevraagbaarheid en het inladen van overbodige data?
+  \item Aan welke functionele en technische vereisten moet een alternatieve opslagstrategie of -technologie voldoen en welke nemen prioriteit?
 \end{enumerate}
 
 De deelvragen met betrekking tot het \textbf{oplossingsdomein} zijn:
 
 \begin{enumerate}
   \renewcommand{\labelenumi}{O\arabic{enumi}.}
-  \item Welke opslagstrategieën en -technologieën zijn geschikt voor diep hiërarchische data, zoals een genormaliseerd relationeel model, een hybride relationeel model met \texttt{jsonb}, een documentdatabank, een zoekengine of een cachelaag?
+  \item Welke opslagstrategieën en -technologieën zijn geschikt voor diep hiërarchische data, zoals een genormaliseerd relationeel model, een hybride relationeel model of een documentdatabank?
   \item Aan de hand van welke criteria worden de strategieën vergeleken, zoals performantie, schemaflexibiliteit, bevraagbaarheid, integratie, onderhoudbaarheid en kosten?
-  \item Hoe wordt het dataobject binnen elke strategie opgeslagen, en hoe strikt is het schema: in welke mate kunnen objecten met een afwijkende interne structuur toegevoegd worden zonder het schema aan te passen?
-  \item Hoe kan de data binnen elke strategie bevraagd worden, met name voor het sorteren, filteren en ophalen van enkel de benodigde datapunten?
-  \item Hoe integreert elke strategie met de bestaande technologieën van het platform, en hoe zou ze naast die technologieën gebruikt worden?
+  \item Hoe wordt het dataobject binnen elke strategie opgeslagen, en hoe strikt of flexibel is het schema?
+  \item Hoe kan de data binnen elke strategie bevraagd worden voor het sorteren, filteren en ophalen van enkel de benodigde datapunten?
+  \item Hoe integreert elke strategie met de bestaande technologieën van het platform?
   \item Hoe presteren de geselecteerde strategieën in een proof-of-concept met realistische data, vergeleken met de huidige situatie?
 \end{enumerate}
 
 \paragraph{Doelstelling}
 
-Het doel van dit onderzoek is NextSDS een onderbouwd advies te geven over de opslag van het SDS-dataobject. Het concrete eindresultaat bestaat uit een proof-of-concept per geselecteerde kandidaat, een vergelijking van die kandidaten op basis van metingen met realistische data, en een kosten-batenanalyse. Het onderzoek is geslaagd wanneer de metingen aantonen of en in welke mate een kandidaat de querytijd, de hoeveelheid data per request en de laadtijd verbetert ten opzichte van de huidige situatie, zodat NextSDS op basis daarvan een gefundeerde keuze kan maken. Als een kandidaat haalbaar blijkt, wordt het advies aangevuld met een integratieplan.
+Het doel van dit onderzoek is het leveren van een onderbouwd advies aan NextSDS over de opslag van het SDS-dataobject. Het concrete eindresultaat bestaat uit een proof-of-concept per geselecteerde kandidaat, een vergelijking van die kandidaten op basis van metingen, en een kosten-batenanalyse.
 
 %---------- Stand van zaken ---------------------------------------------------
 
