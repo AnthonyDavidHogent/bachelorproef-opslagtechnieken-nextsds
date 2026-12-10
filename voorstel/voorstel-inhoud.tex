@@ -38,7 +38,7 @@ Per product bewaart NextSDS een dataobject dat de gegevens uit het veiligheidsin
 
 \paragraph{Probleemstelling}
 
-Het dataobject wordt in de databank (Supabase, een databanksysteem gebaseerd op PostgreSQL) opgeslagen in één enkel veld binnenin een tabel, via een \texttt{jsonb} structuur. \texttt{jsonb} is een datatype van PostgreSQL dat een JSON-document in een binair formaat opslaat, vandaar dat er meerdere datapunten kunnen worden opgeslagen zonder er nood is aan een veld per datapunt. Sommige klanten beheren meer dan 1000 producten en telkens wanneer een product getoond wordt, wordt het volledige object ingeladen, ook wanneer slechts enkele datapunten nodig zijn. Dit heeft een aanzienlijke impact op de performantie, zelfs voor eenvoudige functionaliteiten zoals het sorteren en filteren van een productlijst.
+Het dataobject wordt in de databank (Supabase, een databanksysteem gebaseerd op PostgreSQL) opgeslagen in één enkel veld binnenin een tabel, via een \texttt{jsonb}-structuur. \texttt{jsonb} is een datatype van PostgreSQL dat een JSON-document opslaat. Zo kunnen meerdere datapunten in één veld bewaard worden, zonder dat er nood is aan een veld per datapunt~\autocite{PGDG2026}. Sommige klanten beheren meer dan 1000 producten en telkens wanneer een product getoond wordt, wordt het volledige object ingeladen, ook wanneer slechts enkele datapunten nodig zijn. Dit heeft een aanzienlijke impact op de performantie, zelfs voor eenvoudige functionaliteiten zoals het sorteren en filteren van een productlijst~\autocite{Ramsey2025}.
 
 \paragraph{Doelgroep}
 
