@@ -64,6 +64,8 @@
             "name": "biber"
         }
     ],
+    "latex-workshop.linting.chktex.enabled": true,
+    "[latex]": { "editor.wordWrap": "on" },
     "latex-workshop.view.pdf.viewer": "tab",
     "latex-workshop.latex.autoBuild.run": "onSave",
     "latex-workshop.latex.recipe.default": "first",

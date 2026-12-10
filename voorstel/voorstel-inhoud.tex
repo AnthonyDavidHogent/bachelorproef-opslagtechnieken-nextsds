@@ -68,21 +68,21 @@ Je mag deze sectie nog verder onderverdelen in subsecties als dit de structuur v
 % - gebruikte tools (hardware, software, diensten)
 % - tijdschatting + deliverables per fase
 
-Dit onderzoek is opgezet als een \emph{business case} met een vergelijkende studie en een proof-of-concept. Vertrekkende vanuit de huidige situatie bij NextSDS worden enkele alternatieve opslagtechnieken geselecteerd, opgezet en onder gelijke omstandigheden met elkaar vergeleken. Op basis van de meetresultaten en een kostenanalyse wordt een onderbouwd advies geformuleerd. Het onderzoek verloopt in de volgende fasen.
+Dit onderzoek is opgezet als een \emph{business case} met een vergelijkende studie en een proof-of-concept. Vanuit de huidige situatie bij NextSDS worden alternatieve opslagtechnieken geselecteerd, opgezet en onder gelijke omstandigheden met elkaar vergeleken. Op basis van de meetresultaten en een kostenanalyse wordt een onderbouwd advies geformuleerd met een eventueel integratieplan. Het onderzoek verloopt in 7 uitvoeringsfasen en loopt als volgt.
 
 \subsection{Analyse van de huidige situatie}%
 \label{subsec:analyse}
 
-In een eerste fase wordt de huidige tabel \texttt{document\_index} grondig geanalyseerd. Daarbij worden de beperkingen en requirements in kaart gebracht, niet enkel vanuit de applicatie zelf, maar ook op het vlak van:
+In de eerste fase wordt de huidige tabel \texttt{document\_index} grondig geanalyseerd. Daarbij worden de beperkingen en requirements in kaart gebracht, niet enkel vanuit de applicatie zelf, maar ook op het vlak van:
 
 \begin{itemize}
   \item \textbf{aanpasbaarheid van de structuur:} hoe eenvoudig kunnen nieuwe velden of secties van een veiligheidsinformatieblad toegevoegd worden?
-  \item \textbf{beveiliging:} de huidige toegangscontrole via \emph{Row Level Security} (RLS) in Supabase, en welke eisen een alternatief daaraan moet voldoen;
-  \item \textbf{soorten data:} welke gegevens worden opgeslagen (gestructureerd, semi-gestructureerd, vrije tekst) en hoe worden ze bevraagd;
-  \item \textbf{huidige knelpunten:} trage queries, grote rijen en het gebruik van JSONB-kolommen, waarvan bekend is dat ze bij grote documenten prestatieproblemen kunnen veroorzaken door TOAST-opslag en het ontbreken van statistieken voor de queryplanner~\autocite{Ramsey2025, Robinson2016}.
+  \item \textbf{beveiliging:} de huidige toegangscontrole via \emph{Row Level Security} (RLS) in Supabase, en welke vereisten een alternatief daaraan moet voldoen.
+  \item \textbf{soorten data:} welke gegevens worden opgeslagen en hoe worden ze bevraagd.
+  \item \textbf{huidige problemen:} trage queries, te veel data per request, pagina's die te traag laden, memory overflow, \ldots
 \end{itemize}
 
-De requirements worden opgesteld in samenspraak met de ontwikkelaars van NextSDS en geprioriteerd volgens de MoSCoW-methode.
+De requirements worden opgesteld samen met de ontwikkelaars van NextSDS en prioriteiten worden vastgesteld volgens de MoSCoW-methode.
 
 \textbf{Deliverable:} een beschrijving van de huidige situatie en een geprioriteerde lijst van functionele en niet-functionele requirements.
 
@@ -92,31 +92,31 @@ De requirements worden opgesteld in samenspraak met de ontwikkelaars van NextSDS
 Op basis van de requirements uit de analysefase worden opslagtechnieken geselecteerd die een mogelijke oplossing bieden. De voorlopige kandidaten zijn:
 
 \begin{itemize}
-  \item een \textbf{hybride PostgreSQL-model}, waarbij vaak bevraagde velden relationeel worden opgeslagen en de overige gegevens in JSONB;
-  \item een volledig \textbf{genormaliseerd relationeel model};
-  \item een \textbf{documentdatabank}, waarbij het ontwerp gebaseerd wordt op bestaande richtlijnen voor documentgeoriënteerde databanken~\autocite{Carey2025}.
+  \item een \textbf{hybride PostgreSQL-model}
+  \item een volledig \textbf{genormaliseerd relationeel model}
+  \item een \textbf{documentdatabank}
 \end{itemize}
 
 Kandidaten die niet aan de \emph{must have}-requirements voldoen, vallen af. % TODO: lijst eventueel aanvullen na de analyse
 
-\textbf{Deliverable:} een gemotiveerde shortlist van kandidaten.
+\textbf{Deliverable:} een oplijsting van kandidaten met motivatie rondom hun geschiktheid als mogelijke oplossingen.
 
 \subsection{Opstellen van de benchmark}%
 \label{subsec:benchmark}
 
-Om de kandidaten objectief te kunnen vergelijken, wordt een benchmark opgesteld. Hiervoor wordt een representatieve testdataset samengesteld op basis van bestaande veiligheidsinformatiebladen, en worden de meetcriteria vastgelegd:
+Om de kandidaten objectief te kunnen vergelijken, wordt een benchmark opgesteld. Hiervoor wordt een effectieve testdataset genomen vanuit de huidige databank van NextSDS. Met de data zal een selectie van meetcriteria worden bepaald, zoals:
 
 \begin{itemize}
-  \item de uitvoeringstijd van queries;
-  \item de hoeveelheid data per request;
-  \item de laadtijd van een pagina in de applicatie;
-  \item de overhead van een schemawijziging;
-  \item het gebruikte opslaggeheugen.
+  \item de uitvoeringstijd van queries
+  \item de hoeveelheid data per request
+  \item de laadtijd van een pagina in de applicatie
+  \item de overhead van een schemawijziging
+  \item het gebruikte opslaggeheugen
 \end{itemize}
 
-De opzet van de benchmark baseert zich op eerdere vergelijkende studies tussen relationele en NoSQL-databanken~\autocite{Khan2023, Urnikiene2026}. Om de betrouwbaarheid te garanderen, wordt elke meting meerdere keren herhaald op dezelfde hardware, en worden zowel de mediaan als het 95e percentiel gerapporteerd.
+Om de betrouwbaarheid in stand te houden, wordt elke meting meerdere keren herhaald op dezelfde hardware.
 
-\textbf{Deliverable:} een testdataset en een gedocumenteerd benchmarkplan.
+\textbf{Deliverable:} een testdataset en een bechmarkplan, bevattend de meetcriteria en de testomstandigheden.
 
 \subsection{Opzetten van de kandidaten}%
 \label{subsec:opzet}
@@ -124,8 +124,8 @@ De opzet van de benchmark baseert zich op eerdere vergelijkende studies tussen r
 Voor elke kandidaat wordt een proof-of-concept opgezet:
 
 \begin{enumerate}
-  \item het ontwerpen van het schema: tabellen of collecties, velden, datatypes, relaties of nesting, indexen, \ldots;
-  \item het mappen van de testdata naar dit schema;
+  \item het ontwerpen van het schema: tabellen of collecties, velden, datatypes, relaties of nesting, indexen, \ldots
+  \item het mappen van de testdata naar dit schema
   \item het vullen (\emph{seeden}) van de databank met de testdata.
 \end{enumerate}
 
@@ -134,11 +134,11 @@ Voor elke kandidaat wordt een proof-of-concept opgezet:
 \subsection{Integratie in de applicatie}%
 \label{subsec:integratie}
 
-Om metingen in realistische omstandigheden uit te voeren, worden de kandidaten in (een testversie van) de NextSDS-applicatie geïntegreerd:
+Om metingen in realistische omstandigheden uit te voeren, worden de kandidaten in een lokale instantie van de NextSDS-applicatie ge\"{i}ntegreerd:
 
 \begin{enumerate}
-  \item leesrequests worden omgeleid naar de kandidaat;
-  \item in de applicatie wordt code toegevoegd om de benchmarkcriteria te meten, zoals laadtijd en grootte van de responses;
+  \item requests worden gericht naar de kandidaat
+  \item in de applicatie wordt code toegevoegd om de benchmarkcriteria te meten, zoals: laadtijd, grootte van de responses, \ldots
   \item aan de kant van de databank worden metingen uitgevoerd, bijvoorbeeld met \texttt{EXPLAIN ANALYZE} en \texttt{pg\_stat\_statements} voor PostgreSQL.
 \end{enumerate}
 
@@ -147,37 +147,30 @@ Om metingen in realistische omstandigheden uit te voeren, worden de kandidaten i
 \subsection{Vergelijking}%
 \label{subsec:vergelijking}
 
-Alle meetresultaten worden verzameld en geanalyseerd. De resultaten worden gevisualiseerd in grafieken die per criterium de kandidaten naast elkaar zetten, zodat de verschillen in één oogopslag duidelijk zijn.
+Alle meetresultaten worden verzameld en geanalyseerd. De resultaten worden afgetoetst volgens statistische methodes om te valideren dat de verschillen aanzienlijk zijn. De resultaten worden visueel voorgesteld in grafieken en tabellen, zodat de vergelijking duidelijk wordt. 
 
 \textbf{Deliverable:} een analyse van de resultaten met ondersteunende visualisaties.
 
 \subsection{Kostenanalyse}%
 \label{subsec:kosten}
 
-Naast prestaties wordt per kandidaat ook de totale kost in kaart gebracht. Dit is niet enkel financieel (bv.\ hosting en licenties), maar omvat ook:
+Naast prestaties wordt per kandidaat ook de totale kost in betrekking genomen. Dit is niet enkel financieel (bv.\ hosting en licenties), maar omvat ook:
 
 \begin{itemize}
-  \item de complexiteit van de integratie in de bestaande applicatie;
-  \item het onderhoud op lange termijn;
-  \item het risico op verouderde of niet langer ondersteunde technologie.
+  \item de complexiteit van de integratie in de bestaande applicatie
+  \item het risico op verouderde of niet langer ondersteunde technologie
 \end{itemize}
 
-Samen met de resultaten van de vergelijking leidt dit tot een advies aan NextSDS.
+Samen met de resultaten van de vergelijking kan er een advies onderbouwd en gepresenteerd worden aan NextSDS.
 
 \textbf{Deliverable:} een kosten-batenanalyse en een onderbouwd advies.
 
 \subsection{Integratieplan}%
 \label{subsec:integratieplan}
 
-Enkel als uit het onderzoek blijkt dat een kandidaat haalbaar is en een duidelijke verbetering biedt, wordt een plan opgesteld om deze oplossing stapsgewijs in de productieomgeving van NextSDS te integreren, inclusief de migratie van bestaande data.
+Enkel als het onderzoek vaststelt dat een kandidaat haalbaar is en een duidelijke verbetering biedt, kan een plan worden opgesteld om deze oplossing stapsgewijs in de productieomgeving van NextSDS te integreren.
 
-\textbf{Deliverable:} een integratieplan (optioneel).
-
-\subsection{Tools}%
-\label{subsec:tools}
-
-% TODO: aanvullen/aanpassen naargelang de gekozen kandidaten
-Voor dit onderzoek worden onder meer de volgende tools gebruikt: PostgreSQL en Supabase (huidige omgeving en relationele kandidaten), een documentdatabank zoals MongoDB, \texttt{EXPLAIN ANALYZE} en \texttt{pg\_stat\_statements} voor metingen aan de databankkant, de ontwikkelaarstools van de browser voor metingen van laadtijden, en Python of een spreadsheet voor de analyse en visualisatie van de resultaten.
+\textbf{Deliverable:} een integratieplan.
 
 \subsection{Tijdschatting}%
 \label{subsec:tijdschatting}
