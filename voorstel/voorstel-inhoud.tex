@@ -57,22 +57,21 @@ De deelvragen met betrekking tot het \textbf{probleemdomein} zijn:
 
 \begin{enumerate}
   \renewcommand{\labelenumi}{P\arabic{enumi}.}
-  \item Hoe is het huidige dataobject opgebouwd, en welke onderdelen ervan worden het vaakst opgevraagd door de webapplicatie?
-  \item Wat is de huidige performantie (querytijd, payloadgrootte en laadtijd) bij het tonen, sorteren en filteren van grote productlijsten?
-  \item Welke beperkingen komen voor met de opslag van een groot \texttt{jsonb}-veld in PostgreSQL, bijvoorbeeld op het vlak van indexering, bevraagbaarheid en het inladen van overbodige data?
-  \item Aan welke functionele en technische vereisten moet een alternatieve opslagstrategie of -technologie voldoen en welke nemen prioriteit?
+  \item Hoe is het dataobject opgebouwd en welke onderdelen vraagt de webapplicatie het vaakst op?
+  \item Wat is de huidige performantie bij het tonen, sorteren en filteren van grote productlijsten?
+  \item Welke beperkingen heeft de opslag van een groot \texttt{jsonb}-veld in PostgreSQL?
+  \item Aan welke vereisten moet een alternatieve opslagstrategie voldoen en welke hebben prioriteit?
 \end{enumerate}
 
 De deelvragen met betrekking tot het \textbf{oplossingsdomein} zijn:
 
 \begin{enumerate}
   \renewcommand{\labelenumi}{O\arabic{enumi}.}
-  \item Welke opslagstrategieën en -technologieën zijn geschikt voor diep hiërarchische data, zoals een genormaliseerd relationeel model, een hybride relationeel model of een documentdatabank?
-  \item Aan de hand van welke criteria worden de strategieën vergeleken, zoals performantie, schemaflexibiliteit, bevraagbaarheid, integratie, onderhoudbaarheid en kosten?
-  \item Hoe wordt het dataobject binnen elke strategie opgeslagen, en hoe strikt of flexibel is het schema?
-  \item Hoe kan de data binnen elke strategie bevraagd worden voor het sorteren, filteren en ophalen van enkel de benodigde datapunten?
-  \item Hoe integreert elke strategie met de bestaande technologieën van het platform?
-  \item Hoe presteren de geselecteerde strategieën in een proof-of-concept met realistische data, vergeleken met de huidige situatie?
+  \item Welke opslagstrategieën zijn geschikt voor diep hiërarchische data?
+  \item Op basis van welke criteria worden de strategieën vergeleken?
+  \item Hoe wordt het dataobject in elke strategie opgeslagen en bevraagd, en hoe flexibel is het schema?
+  \item Hoe integreert elke strategie met het bestaande platform?
+  \item Hoe presteren de strategieën in een proof-of-concept met realistische data, vergeleken met de huidige situatie?
 \end{enumerate}
 
 \paragraph{Doelstelling}
