@@ -62,7 +62,9 @@
 \begin{document}
 
 \begin{abstract}
-  Hier schrijf je de samenvatting van je voorstel, als een doorlopende tekst van één paragraaf. Let op: dit is geen inleiding, maar een samenvattende tekst van heel je voorstel met inleiding (voorstelling, kaderen thema), probleemstelling en centrale onderzoeksvraag, onderzoeksdoelstelling (wat zie je als het concrete resultaat van je bachelorproef?), voorgestelde methodologie, verwachte resultaten en meerwaarde van dit onderzoek (wat heeft de doelgroep aan het resultaat?).
+  % Hier schrijf je de samenvatting van je voorstel, als een doorlopende tekst van één paragraaf. Let op: dit is geen inleiding, maar een samenvattende tekst van heel je voorstel met inleiding (voorstelling, kaderen thema), probleemstelling en centrale onderzoeksvraag, onderzoeksdoelstelling (wat zie je als het concrete resultaat van je bachelorproef?), voorgestelde methodologie, verwachte resultaten en meerwaarde van dit onderzoek (wat heeft de doelgroep aan het resultaat?).
+
+  Bedrijven die met gevaarlijke chemische producten werken, moeten volgens wetgeving, veiligheidsinformatiebladen van die producten beschikbaar en actueel houden. NextSDS is een softwareplatform dat dit beheer vereenvoudigt. Per product bewaart het platform een diep hiërarchisch dataobject met onder meer de gevarenzinnen, meetwaarden en de transportclassificatie, dat als één document in één veld van een PostgreSQL-databank opgeslagen wordt. Omdat telkens het volledige object ingeladen wordt, ook wanneer maar enkele datapunten nodig zijn, verlopen zelfs eenvoudige functionaliteiten zoals het sorteren en filteren van een productlijst traag bij klanten met meer dan 1000 producten. Dit onderzoek gaat na welke opslagstrategie of -technologie het meest geschikt is voor dit dataobject, rekening houdend met performantie, schemaflexibiliteit, bevraagbaarheid en integratie met het bestaande platform. Na een analyse van de huidige situatie en het opstellen van de requirements worden kandidaten geselecteerd, zoals een hybride PostgreSQL-model, een volledig genormaliseerd relationeel model of een documentdatabank. Voor elke kandidaat wordt een proof-of-concept opgezet en geïntegreerd in een lokale versie van de applicatie. Met een benchmark op werkelijke data van 1000 tot 10000 producten worden onder meer de uitvoeringstijd van queries, de hoeveelheid data per request en de overhead van een schemawijziging gemeten. Samen met een kostenanalyse leidt dit tot een onderbouwd advies voor NextSDS. De verwachting is dat het hybride PostgreSQL-model, waarbij de meest gebruikte datapunten in aparte kolommen staan, het beste scoort. Eerdere structuurwijzigingen richting het hybride model verlaagden de duur van een filter in de applicatie al van maximum 7 seconden naar 0,6 seconden. De meerwaarde van dit onderzoek is een onderbouwd ontwerp dat de huidige ad-hocaanpak vervangt.
 \end{abstract}
 
 \tableofcontents
@@ -71,7 +73,6 @@
 % kan opgenomen worden in de bijlagen van de bachelorproef zelf.
 \input{voorstel-inhoud}
 
-\nocite{*}
 \printbibliography[heading=bibintoc]
 
 \end{document}
