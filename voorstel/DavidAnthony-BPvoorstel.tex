@@ -21,6 +21,16 @@
 % (samengestelde) woorden niet buiten de kantlijn lopen
 \setlength{\emergencystretch}{3em}
 
+% Kleurmarkering van de gevraagde onderdelen (probleemstelling, onderzoeksvraag,
+% deelvragen probleemdomein en oplossingsdomein)
+\mdfsetup{hidealllines=true, leftmargin=0pt, rightmargin=0pt,
+  innerleftmargin=4pt, innerrightmargin=4pt, innertopmargin=4pt,
+  innerbottommargin=4pt, skipabove=6pt, skipbelow=6pt}
+\newmdenv[backgroundcolor=hogent-ochre!30]{markeringprobleem}
+\newmdenv[backgroundcolor=hogent-pink!40]{markeringvraag}
+\newmdenv[backgroundcolor=hogent-blue!25]{markeringprobleemdomein}
+\newmdenv[backgroundcolor=hogent-lightgreen!40]{markeringoplossingsdomein}
+
 % Informatie over de opleiding, het vak en soort opdracht
 \studyprogramme{Professionele bachelor toegepaste informatica}
 \course{Bachelorproef}
@@ -33,11 +43,14 @@
 \academicyear{2026-2027} % TODO: pas het academiejaar aan
 
 % TODO: Werktitel
-\title{Opslagtechnieken om data van veiligheidsinformatiebladen effici\"{e}nt en schaalbaar op te slaan in het kader van chemische preventie }
+\title{Opslagtechnieken om data van veiligheidsinformatiebladen effici\"{e}nt en schaalbaar op te slaan in het kader van chemische preventie}
 
 % TODO: Studentnaam en emailadres invullen
 \author{Anthony David}
 \email{anthony.david@student.hogent.be}
+
+% Link naar de GitHub-repo van de bachelorproef
+\projectrepo{https://github.com/AnthonyDavidHogent/bachelorproef-opslagtechnieken-nextsds}
 
 % TODO: Medestudent
 % Gaat het om een bachelorproef in samenwerking met een student in een andere
