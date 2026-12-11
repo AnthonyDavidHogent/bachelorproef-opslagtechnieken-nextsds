@@ -16,7 +16,7 @@
   note   = {Postgres doesn't infer an auto query plan based on field statistics, because this isn't supported for jsonb. No efficiency features are available for json, like deduplicating.},
 }
 
-@Online{PGDG2026,
+@Online{PGDGjson,
   author = {{The PostgreSQL Global Development Group}},
   date   = {2026},
   title  = {PostgreSQL documentation: JSON types},
@@ -24,7 +24,7 @@
   note   = {Difference between json and jsonb.},
 }
 
-@Online{PGDG2026a,
+@Online{PGDGtoast,
   author = {{The PostgreSQL Global Development Group}},
   date   = {2026},
   title  = {PostgreSQL documentation: TOAST},
@@ -67,6 +67,38 @@
   pages        = {97},
   volume       = {7},
   publisher    = {MDPI AG},
+}
+
+@InProceedings{Durner2021,
+  author    = {Durner, Dominik and Leis, Viktor and Neumann, Thomas},
+  booktitle = {Proceedings of the 2021 International Conference on Management of Data},
+  date      = {2021-06},
+  title     = {JSON Tiles: Fast Analytics on Semi-Structured Data},
+  doi       = {10.1145/3448016.3452809},
+  pages     = {445--458},
+  publisher = {ACM},
+  series    = {SIGMOD '21},
+  note      = {Detects frequently occurring keys in JSON documents and extracts them into typed (columnar) storage, while the rest stays as raw JSON. Recent academic backing for the hybrid Postgres candidate (hoisting) and the flexibility vs. performance trade-off.},
+}
+
+@Online{Kerstiens2025,
+  author = {Kerstiens, Craig},
+  date   = {2025-08-11},
+  title  = {Indexing JSONB in Postgres},
+  url    = {https://www.crunchydata.com/blog/indexing-jsonb-in-postgres},
+  note   = {Section "What JSONB queries don't use GIN?": path navigation, comparisons and pattern matches inside jsonb can't use a GIN index. Commercial blog (Crunchy Data), no references; CRAAP: recent and relevant, weaker on accuracy/purpose.},
+}
+
+@Article{Stonebraker2024,
+  author       = {Stonebraker, Michael and Pavlo, Andrew},
+  date         = {2024-06},
+  journaltitle = {SIGMOD Record},
+  title        = {What Goes Around Comes Around... And Around...},
+  number       = {2},
+  pages        = {21--37},
+  volume       = {53},
+  url          = {https://db.cs.cmu.edu/papers/2024/whatgoesaround-sigmodrec2024.pdf},
+  note         = {Sec. 2.3 Document Databases: document model = hierarchy of field/value pairs (JSON); NoSQL document DBMSs (MongoDB) store documents as JSON; SQL standard added a JSON type in 2016, so RDBMSs and document DBMSs converge. DOI not verified (10.1145/3685980.3685984?).},
 }
 
 @Comment{jabref-meta: databaseType:biblatex;}

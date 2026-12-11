@@ -39,7 +39,7 @@ Per product bewaart NextSDS een dataobject dat de gegevens uit het veiligheidsin
 
 \paragraph{Probleemstelling}
 
-Het dataobject wordt in de databank (Supabase, een databanksysteem gebaseerd op PostgreSQL) opgeslagen in één enkel veld binnenin een tabel, via een \texttt{jsonb}-structuur. \texttt{jsonb} is een datatype van PostgreSQL dat een JSON-document opslaat. Zo kunnen meerdere datapunten in één veld bewaard worden, zonder dat er nood is aan een veld per datapunt~\autocite{PGDG2026}. Sommige klanten beheren meer dan 1000 producten en telkens wanneer een product getoond wordt, wordt het volledige object ingeladen, ook wanneer slechts enkele datapunten nodig zijn. Dit heeft een aanzienlijke impact op de performantie, zelfs voor eenvoudige functionaliteiten zoals het sorteren en filteren van een productlijst~\autocite{Ramsey2025}.
+Het dataobject wordt in de databank (Supabase, een databanksysteem gebaseerd op PostgreSQL) opgeslagen in één enkel veld binnenin een tabel, via een \texttt{jsonb}-structuur. \texttt{jsonb} is een datatype van PostgreSQL dat een JSON-document opslaat. Zo kunnen meerdere datapunten in één veld bewaard worden, zonder dat er nood is aan een veld per datapunt~\autocite{PGDGjson}. Sommige klanten beheren meer dan 1000 producten en telkens wanneer een product getoond wordt, wordt het volledige object ingeladen, ook wanneer slechts enkele datapunten nodig zijn. Dit heeft een aanzienlijke impact op de performantie, zelfs voor eenvoudige functionaliteiten zoals het sorteren en filteren van een productlijst~\autocite{Ramsey2025}.
 
 \paragraph{Doelgroep}
 
@@ -84,15 +84,15 @@ Het doel van dit onderzoek is het leveren van een onderbouwd advies aan NextSDS 
 \section{Literatuurstudie}%
 \label{sec:literatuurstudie}
 
-Hier beschrijf je de \emph{state-of-the-art} rondom je gekozen onderzoeksdomein, d.w.z.\ een inleidende, doorlopende tekst over het onderzoeksdomein van je bachelorproef. Je steunt daarbij heel sterk op de professionele \emph{vakliteratuur}, en niet zozeer op populariserende teksten voor een breed publiek. Wat is de huidige stand van zaken in dit domein, en wat zijn nog eventuele open vragen (die misschien de aanleiding waren tot je onderzoeksvraag!)?
+% Hier beschrijf je de \emph{state-of-the-art} rondom je gekozen onderzoeksdomein, d.w.z.\ een inleidende, doorlopende tekst over het onderzoeksdomein van je bachelorproef. Je steunt daarbij heel sterk op de professionele \emph{vakliteratuur}, en niet zozeer op populariserende teksten voor een breed publiek. Wat is de huidige stand van zaken in dit domein, en wat zijn nog eventuele open vragen (die misschien de aanleiding waren tot je onderzoeksvraag!)?
 
-Je mag de titel van deze sectie ook aanpassen (literatuurstudie, stand van zaken, enz.). Zijn er al gelijkaardige onderzoeken gevoerd? Wat concluderen ze? Wat is het verschil met jouw onderzoek?
+% Je mag de titel van deze sectie ook aanpassen (literatuurstudie, stand van zaken, enz.). Zijn er al gelijkaardige onderzoeken gevoerd? Wat concluderen ze? Wat is het verschil met jouw onderzoek?
 
 % Verwijs bij elke introductie van een term of bewering over het domein naar de vakliteratuur, bijvoorbeeld~\autocite{Hykes2013}! Denk zeker goed na welke werken je refereert en waarom.
 
-Draag zorg voor correcte literatuurverwijzingen! Een bronvermelding hoort thuis \emph{binnen} de zin waar je je op die bron baseert, dus niet er buiten! Maak meteen een verwijzing als je gebruik maakt van een bron. Doe dit dus \emph{niet} aan het einde van een lange paragraaf. Baseer nooit teveel aansluitende tekst op eenzelfde bron.
+% Draag zorg voor correcte literatuurverwijzingen! Een bronvermelding hoort thuis \emph{binnen} de zin waar je je op die bron baseert, dus niet er buiten! Maak meteen een verwijzing als je gebruik maakt van een bron. Doe dit dus \emph{niet} aan het einde van een lange paragraaf. Baseer nooit teveel aansluitende tekst op eenzelfde bron.
 
-Als je informatie over bronnen verzamelt in JabRef, zorg er dan voor dat alle nodige info aanwezig is om de bron terug te vinden (zoals uitvoerig besproken in de lessen Research Methods).
+% Als je informatie over bronnen verzamelt in JabRef, zorg er dan voor dat alle nodige info aanwezig is om de bron terug te vinden (zoals uitvoerig besproken in de lessen Research Methods).
 
 % Voor literatuurverwijzingen zijn er twee belangrijke commando's:
 % \autocite{KEY} => (Auteur, jaartal) Gebruik dit als de naam van de auteur
@@ -101,9 +101,45 @@ Als je informatie over bronnen verzamelt in JabRef, zorg er dan voor dat alle no
 %   functie heeft in de zin (bv. ``Uit onderzoek door Doll & Hill (1954) bleek
 %   ...'')
 
-Je mag deze sectie nog verder onderverdelen in subsecties als dit de structuur van de tekst kan verduidelijken.
+% Je mag deze sectie nog verder onderverdelen in subsecties als dit de structuur van de tekst kan verduidelijken.
 
-PostgreSQL slaat data op in tabel \emph{pages}, dit zijn blokken van 8 kB binnenin het bestand van de tabel op schijf. Een rij moet volledig binnen één \emph{page} passen. Wordt een rij groter dan ongeveer 2 kB, een kwart van een \emph{page}, dan worden grote waarden zoals een \texttt{jsonb}-object gecomprimeerd en buiten de tabel opgeslagen via het TOAST-mechanisme~\autocite{PGDG2026a}. Om één datapunt te lezen, moet dan telkens het volledige object opgehaald en gedecomprimeerd worden~\autocite{Ramsey2025}. Bovendien houdt PostgreSQL standaard geen statistieken bij over de velden binnenin een \texttt{jsonb}-object, waardoor de query planner moet terugvallen op een vaste schatting en een minder efficiënt uitvoeringsplan kan kiezen~\autocite{Robinson2016}. Indexen en statistieken kunnen wel per veld aangemaakt worden, maar dat moet voor elk bevraagd veld afzonderlijk gebeuren. Een gewone kolom wordt rechtstreeks gelezen en krijgt automatisch eigen statistieken.
+\subsection{JSON-opslag in PostgreSQL}%
+\label{subsec:json-postgresql}
+
+PostgreSQL beschikt over twee manieren om data in het JSON formaat op te slaan, namelijk de datatypes \texttt{json} en \texttt{jsonb}. In termen van inhoud is er geen verschil, maar op het vlak van opslag en performantie zijn er optimalisaties die het jsonb-type aantrekkelijker maakt. Het type json bewaart een kopie van de ingevoerde data, inclusief witruimte en volgorde van sleutels, terwijl jsonb deze data en duplicaten weglaat~\autocite{PGDGjson}. Wat betreft de performantie, bij het inlezen van json is er de nood om de data telkens opnieuw te verwerken in een interne structuur, anderzijds bij jsonb wordt de verwerkte structuur opgeslagen in een binair formaat, zodat herverwerking vermeden wordt en het sneller presteert~\autocite{PGDGjson}.
+
+\subsection{Prestaties en opslag van grote jsonb-waarden}%
+\label{subsec:jsonb-prestaties}
+
+PostgreSQL slaat data op in tabel \emph{pages}, dit zijn blokken die onderdelen van de dataset opslaan en zit binnenin het bestand op de opslagschijf die de data van een tabel behuist. Stukken data moeten volledig binnen één \emph{page} passen, wordt een deel groter dan toegelaten is in een \emph{page}, dan wordt het gecomprimeerd en buiten de tabel opgeslagen via het TOAST-mechanisme~\autocite{PGDGtoast}. Om één datapunt te lezen, moet telkens het volledige dataonderdeel opgehaald en gedecomprimeerd worden~\autocite{Ramsey2025}.
+
+\textcite{Ramsey2025} noemt deze kost van het ophalen en decomprimeren de \emph{TOAST tax} en benoemt dit aan als de voornaamste oorzaak van trage queries op grote \texttt{jsonb}-velden.
+
+Hij bespreekt ook hoe indexen op velden binnenin een \texttt{jsonb}-object het filteren kunnen versnellen. Maar zo een soort index op het volledige \texttt{jsonb}-veld, ook gekend als GIN-index, ondersteunt maar een beperkt aantal operatoren~\autocite{PGDGjson}. Volgende soorten queries kunnen daardoor geen gebruik maken van een GIN-index~\autocite{Kerstiens2025}:
+
+\begin{itemize}
+  \item \textbf{navigeren naar een veld en het vergelijken:} \\ \texttt{payload->'section9'->>'flash\_point' = '23'}
+  \item \textbf{vergelijkingen op een waarde, zoals groter of kleiner dan:} \\ \texttt{(payload->>'flash\_point')::numeric < 60}
+  \item \textbf{zoeken naar een patroon in een tekstwaarde:} \\ \texttt{payload->>'product\_name' ILIKE 'aceton\%'}
+\end{itemize}
+
+Bovendien houdt PostgreSQL standaard geen statistieken bij over de sleutels binnenin een \texttt{jsonb}-object. De query planner weet daardoor niet hoe de waarden in het object verdeeld zijn en moet terugvallen op een vaste schatting, dit kan leiden tot een minder efficiënt uitvoeringsplan~\autocite{Robinson2016}.
+
+Daarnaast wijst \textcite{Robinson2016} op een nadeel in de opslag van \texttt{jsonb}. De namen van de sleutels worden in elke rij in de tabel opnieuw opgeslagen, terwijl de naam van een gewone kolom maar eenmalig in de definitie van de tabel staat. Dubbele sleutels binnen een object worden wel weggelaten~\autocite{PGDGjson}, maar over alle rijen worden ze niet gedeeld. Dezelfde data neemt in een \texttt{jsonb}-veld daardoor meer opslagruimte in dan in aparte kolommen.
+
+\subsection{Het documentmodel en JSON in relationele databanken}%
+\label{subsec:documentmodel}
+
+\textcite{Stonebraker2024} beschrijven hoe documentdatabanken zoals MongoDB data opslaan als JSON-documenten. Zo een document bestaat uit een hiërarchie van sleutels en waarden, waarbij een waarde recursief een lijst of document kan zijn. Het dataobject van NextSDS heeft dezelfde vorm, maar wordt als \texttt{jsonb}-veld in een relationele tabel bewaard. Het \texttt{jsonb}-veld vervult dus een gelijkaardige rol als een document.
+
+Volgens de auteurs wordt het verschil tussen beide soorten databanken steeds kleiner. Documentdatabanken kwamen op als NoSQL-systemen die SQL en ACID-transacties afwezen, maar tegen het einde van de jaren 2010 voegden bijna alle NoSQL-databanken een SQL-interface toe en ondersteunen veel ervan ook ACID-transacties. Omgekeerd bevat de SQL-standaard sinds 2016 een JSON-datatype, waardoor beide systemen volgens \textcite{Stonebraker2024} binnenkort praktisch gelijk zullen zijn.
+
+\subsection{Vergelijking van SQL en NoSQL}%
+\label{subsec:sql-nosql}
+
+\textcite{Khan2023} analyseerden 142 studies uit de periode 2000--2022 die SQL- en NoSQL-databanken vergelijken op het vlak van prestaties en architectuur. Volgens hun conclusie is geen van beide in het algemeen beter. De behoeften van een organisatie bepalen welke keuze geschikt is en die is niet altijd eenvoudig. NoSQL-databanken zijn het meest geschikt voor de analyse van grote hoeveelheden data, terwijl SQL-databanken beter passen bij transactionele toepassingen (OLTP). NoSQL is volgens de auteurs dan ook geen vervanging van relationele databanken, maar kan in bepaalde contexten er naast bestaan~\autocite{Khan2023}.
+
+In één van de besproken studies presteerde MySQL beter bij kleine datasets en eenvoudige queries, MongoDB bij grote datasets en complexe queries~\autocite{Khan2023}. Welke databank het best presteert, hangt af van de datavolume en het soort queries. Daarom moet de vergelijking gebeuren met de data en queries van NextSDS zelf.
 
 %---------- Methodologie ------------------------------------------------------
 \section{Methodologie}%
@@ -272,7 +308,7 @@ Bij NextSDS wordt dit model al gedeeltelijk toegepast. Vanwege trage performanti
 
   \smallskip
   {\footnotesize Bron: pull requests \#346, \#452 en \#453 in de interne repository van NextSDS.}
-  \caption{Metingen in de applicatie van NextSDS voor en na het verplaatsen van velden uit het \texttt{jsonb}-object naar aparte kolommen.}
+  \caption{Metingen in de applicatie van NextSDS voor en na het verplaatsen van datapunten uit het \texttt{jsonb}-object naar aparte kolommen.}
   \label{tab:hybride-metingen}
 \end{table}
 
@@ -282,4 +318,4 @@ Daarnaast past het model binnen de bestaande architectuur. De kennis van het tea
 
 \paragraph{De meerwaarde} 
 
-De huidige toepassing van het hybride model is \emph{ad hoc} ontstaan. Telkens wanneer een traag scherm werd opgemerkt, werd een gerelateerd veld uit het \texttt{jsonb}-veld naar een kolom verplaatst. Delen van de applicatie lezen nog steeds het \texttt{jsonb}-veld, dus er is geen strategie of structuur aanwezig. De meerwaarde voor NextSDS is een \textbf{onderbouwd ontwerp} dat de huidige ad-hocaanpak vervangt aan de hand van objectieve vergelijkingen. Toont het onderzoek aan dat een oplossing veelbelovend is, dan weet NextSDS of het volwaardig is om er in te investeren.
+De huidige toepassing van het hybride model is \emph{ad hoc} ontstaan. Telkens wanneer een traag scherm werd opgemerkt, werd een gerelateerd datapunt uit het \texttt{jsonb}-veld naar een kolom verplaatst. Delen van de applicatie lezen nog steeds het \texttt{jsonb}-veld, dus er is geen strategie of structuur aanwezig. De meerwaarde voor NextSDS is een \textbf{onderbouwd ontwerp} dat de huidige ad-hocaanpak vervangt aan de hand van objectieve vergelijkingen. Toont het onderzoek aan dat een oplossing veelbelovend is, dan weet NextSDS of het volwaardig is om er in te investeren.
