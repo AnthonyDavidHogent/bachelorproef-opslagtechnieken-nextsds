@@ -256,27 +256,30 @@ Enkel als het onderzoek vaststelt dat een kandidaat haalbaar is en een duidelijk
 
 De verwachting is dat het \textbf{hybride PostgreSQL-model} als primaire kandidaat naar voren komt. Dit model houdt in dat het huidig \texttt{jsonb}-veld wordt opgesplitst in meerdere kolommen, zodat de meest gebruikte datapunten rechtstreeks bevraagd kunnen worden.
 
-Bij NextSDS wordt dit model al gedeeltelijk toegepast. Vanwege trage performantie op een filter in een productlijst, was er al nood aan het extraheren van een sectie vanuit het dataobject en het in een aangrenzend veld te plaatsen. Een filter op de meetwaarden van die sectie duurde 5 tot 7 seconden, tegenover 0,9 seconden zonder filter\footnote{Pull request \#346 in de interne repository van NextSDS, \emph{fix(library): section 9 values show their bounds and unit, and the range filter matches them}, samengevoegd op 15 oktober 2026.}. Nadat de sectie naar aparte kolommen verplaatst werd\footnote{Pull request \#452 in de interne repository van NextSDS, \emph{fix: app reads the hoisted document\_index common fields}, samengevoegd op 9 november 2026.}, duurt dezelfde filter op een productlijst van 3635 producten 0,6 seconden, tegenover 0,7 seconden zonder filter. Ook de hoeveelheid gelezen data wordt verminderd, zoals voor de kwaliteitsscore van een product moet geen 30 kB uit het object gelezen worden, maar een kolom van 65 bytes\footnote{Pull request \#453 in de interne repository van NextSDS, \emph{fix(db): store document\_index's common fields as columns}, samengevoegd op 9 november 2026.}. Tabel~\ref{tab:hybride-metingen} vat deze metingen samen.
+Bij NextSDS wordt dit model al gedeeltelijk toegepast. Vanwege trage performantie op een filter in een productlijst, was er al nood aan het extraheren van een sectie vanuit het dataobject en het in een aangrenzend veld te plaatsen. Een filter op de meetwaarden van die sectie duurde \textbf{5 tot 7~seconden}, tegenover 0,9~seconden zonder filter. Nadat de sectie naar aparte kolommen verplaatst werd, duurt dezelfde filter op een productlijst van 3635~producten \textbf{0,6~seconden}, tegenover 0,7~seconden zonder filter. Ook de hoeveelheid gelezen data wordt verminderd, zoals voor de kwaliteitsscore van een product moet geen 30~kB uit het object gelezen worden, maar een kolom van 65~bytes. Tabel~\ref{tab:hybride-metingen} vat deze metingen samen.
 
 \begin{table}[h]
   \centering
   \begin{tabular}{@{}lrr@{}}
     \toprule
-    \textbf{Meting} & \textbf{\texttt{jsonb}} & \textbf{Kolom} \\
+    \textbf{Meting} & \textbf{jsonb-veld} & \textbf{Kolom} \\
     \midrule
-    Filter sectie 9 & 5--7 s & 0,6 s \\
-    Zonder filter & 0,9 s & 0,7 s \\
-    Data kwaliteitsscore & $\pm$ 30 kB & 65 B \\
+    Filter sectie 9 & 5--7~s & 0,6~s \\
+    Zonder filter & 0,9~s & 0,7~s \\
+    Data kwaliteitsscore & $\pm$\,30~kB & 65~B \\
     \bottomrule
   \end{tabular}
+
+  \smallskip
+  {\footnotesize Bron: pull requests \#346, \#452 en \#453 in de interne repository van NextSDS.}
   \caption{Metingen in de applicatie van NextSDS voor en na het verplaatsen van velden uit het \texttt{jsonb}-object naar aparte kolommen.}
   \label{tab:hybride-metingen}
 \end{table}
 
-Deze verbetering is gedeeltelijk verklaarbaar uit de manier waarop PostgreSQL grote \texttt{jsonb}-waarden opslaat en bevraagt (zie sectie~\ref{sec:literatuurstudie}). Maar voornaamlijk door het feit dat het \texttt{jsonb}-veld niet langer volledig in het geheugen moet gebracht worden. Queries die enkele waarden uit het veld trekken kunnen nu rechtstreeks de velden lezen zonder dat het object doorzocht moet worden.
+Deze verbetering is gedeeltelijk verklaarbaar uit de manier waarop PostgreSQL grote \texttt{jsonb}-waarden opslaat en bevraagt (zie sectie~\ref{sec:literatuurstudie}). Maar voornaamlijk door het feit dat het \texttt{jsonb}-veld niet langer \emph{volledig} in het geheugen moet gebracht worden. Queries die enkele waarden uit het veld trekken kunnen nu rechtstreeks de velden lezen zonder dat het object doorzocht moet worden.
 
-Daarnaast past het model binnen de bestaande architectuur. De kennis van het team over PostgreSQL en de huidige applicatie blijft toepasselijk op het nieuwe model. Integratie vereist dus aanzienlijk minder inspanning dan een volledig genormaliseerd model of een documentdatabank, die beide een andere manier van werken en kennis vereisen.
+Daarnaast past het model binnen de bestaande architectuur. De kennis van het team over PostgreSQL en de huidige applicatie blijft toepasselijk op het nieuwe model. Integratie vereist dus \textbf{aanzienlijk minder inspanning} dan een volledig genormaliseerd model of een documentdatabank, die beide een andere manier van werken en kennis vereisen.
 
 \paragraph{De meerwaarde} 
 
-De huidige toepassing van het hybride model is \emph{ad hoc} ontstaan. Telkens wanneer een traag scherm werd opgemerkt, werd een gerelateerd veld uit het \texttt{jsonb}-veld naar een kolom verplaatst. Delen van de applicatie lezen nog steeds het \texttt{jsonb}-veld, dus er is geen strategie of structuur aanwezig. De meerwaarde voor NextSDS is een onderbouwd ontwerp dat de huidige ad-hocaanpak vervangt aan de hand van objectieve vergelijkingen. Toont het onderzoek aan dat een oplossing veelbelovend is, dan weet NextSDS of het volwaardig is om er in te investeren.
+De huidige toepassing van het hybride model is \emph{ad hoc} ontstaan. Telkens wanneer een traag scherm werd opgemerkt, werd een gerelateerd veld uit het \texttt{jsonb}-veld naar een kolom verplaatst. Delen van de applicatie lezen nog steeds het \texttt{jsonb}-veld, dus er is geen strategie of structuur aanwezig. De meerwaarde voor NextSDS is een \textbf{onderbouwd ontwerp} dat de huidige ad-hocaanpak vervangt aan de hand van objectieve vergelijkingen. Toont het onderzoek aan dat een oplossing veelbelovend is, dan weet NextSDS of het volwaardig is om er in te investeren.
