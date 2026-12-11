@@ -106,14 +106,14 @@ Het doel van dit onderzoek is het leveren van een onderbouwd advies aan NextSDS 
 \subsection{JSON-opslag in PostgreSQL}%
 \label{subsec:json-postgresql}
 
-PostgreSQL beschikt over twee manieren om data in het JSON formaat op te slaan, namelijk de datatypes \texttt{json} en \texttt{jsonb}. In termen van inhoud is er geen verschil, maar op het vlak van opslag en performantie zijn er optimalisaties die het jsonb-type aantrekkelijker maakt. Het type json bewaart een kopie van de ingevoerde data, inclusief witruimte en volgorde van sleutels, terwijl jsonb deze data en duplicaten weglaat~\autocite{PGDGjson}. Wat betreft de performantie, bij het inlezen van json is er de nood om de data telkens opnieuw te verwerken in een interne structuur, anderzijds bij jsonb wordt de verwerkte structuur opgeslagen in een binair formaat, zodat herverwerking vermeden wordt en het sneller presteert~\autocite{PGDGjson}.
+PostgreSQL beschikt over twee manieren om data in het JSON formaat op te slaan, namelijk de datatypes \texttt{json} en \texttt{jsonb}. In termen van inhoud is er geen verschil, maar op het vlak van opslag en performantie zijn er optimalisaties die het \texttt{jsonb}-type aantrekkelijker maakt. Het type \texttt{json} bewaart een kopie van de ingevoerde data, inclusief witruimte en volgorde van sleutels, terwijl \texttt{jsonb} deze data en duplicaten weglaat~\autocite{PGDGjson}. Wat betreft de performantie, bij het inlezen van \texttt{json} is er de nood om de data telkens opnieuw te verwerken in een interne structuur, anderzijds bij \texttt{jsonb} wordt de verwerkte structuur opgeslagen in een binair formaat, zodat herverwerking vermeden wordt en het sneller presteert~\autocite{PGDGjson}.
 
 \subsection{Prestaties en opslag van grote jsonb-waarden}%
 \label{subsec:jsonb-prestaties}
 
 PostgreSQL slaat data op in tabel \emph{pages}, dit zijn blokken die onderdelen van de dataset opslaan en zit binnenin het bestand op de opslagschijf die de data van een tabel behuist. Stukken data moeten volledig binnen één \emph{page} passen, wordt een deel groter dan toegelaten is in een \emph{page}, dan wordt het gecomprimeerd en buiten de tabel opgeslagen via het TOAST-mechanisme~\autocite{PGDGtoast}. Om één datapunt te lezen, moet telkens het volledige dataonderdeel opgehaald en gedecomprimeerd worden~\autocite{Ramsey2025}.
 
-\textcite{Ramsey2025} noemt deze kost van het ophalen en decomprimeren de \emph{TOAST tax} en benoemt dit aan als de voornaamste oorzaak van trage queries op grote \texttt{jsonb}-velden.
+\textcite{Ramsey2025} noemt deze kost van het ophalen en decomprimeren de \emph{TOAST tax} en benoemt dit aan als \textbf{de voornaamste oorzaak van trage queries} op grote \texttt{jsonb}-velden.
 
 Hij bespreekt ook hoe indexen op velden binnenin een \texttt{jsonb}-object het filteren kunnen versnellen. Maar zo een soort index op het volledige \texttt{jsonb}-veld, ook gekend als GIN-index, ondersteunt maar een beperkt aantal operatoren~\autocite{PGDGjson}. Volgende soorten queries kunnen daardoor geen gebruik maken van een GIN-index~\autocite{Kerstiens2025}:
 
@@ -123,7 +123,7 @@ Hij bespreekt ook hoe indexen op velden binnenin een \texttt{jsonb}-object het f
   \item \textbf{zoeken naar een patroon in een tekstwaarde:} \\ \texttt{payload->>'product\_name' ILIKE 'aceton\%'}
 \end{itemize}
 
-Bovendien houdt PostgreSQL standaard geen statistieken bij over de sleutels binnenin een \texttt{jsonb}-object. De query planner weet daardoor niet hoe de waarden in het object verdeeld zijn en moet terugvallen op een vaste schatting, dit kan leiden tot een minder efficiënt uitvoeringsplan~\autocite{Robinson2016}.
+Bovendien houdt PostgreSQL standaard geen statistieken bij over de sleutels binnenin een \texttt{jsonb}-object. De \emph{query planner} weet daardoor niet hoe de waarden in het object verdeeld zijn en moet terugvallen op een vaste schatting, dit kan leiden tot een minder efficiënt uitvoeringsplan~\autocite{Robinson2016}.
 
 Daarnaast wijst \textcite{Robinson2016} op een nadeel in de opslag van \texttt{jsonb}. De namen van de sleutels worden in elke rij in de tabel opnieuw opgeslagen, terwijl de naam van een gewone kolom maar eenmalig in de definitie van de tabel staat. Dubbele sleutels binnen een object worden wel weggelaten~\autocite{PGDGjson}, maar over alle rijen worden ze niet gedeeld. Dezelfde data neemt in een \texttt{jsonb}-veld daardoor meer opslagruimte in dan in aparte kolommen.
 
@@ -137,9 +137,9 @@ Volgens de auteurs wordt het verschil tussen beide soorten databanken steeds kle
 \subsection{Vergelijking van SQL en NoSQL}%
 \label{subsec:sql-nosql}
 
-\textcite{Khan2023} analyseerden 142 studies uit de periode 2000--2022 die SQL- en NoSQL-databanken vergelijken op het vlak van prestaties en architectuur. Volgens hun conclusie is geen van beide in het algemeen beter. De behoeften van een organisatie bepalen welke keuze geschikt is en die is niet altijd eenvoudig. NoSQL-databanken zijn het meest geschikt voor de analyse van grote hoeveelheden data, terwijl SQL-databanken beter passen bij transactionele toepassingen (OLTP). NoSQL is volgens de auteurs dan ook geen vervanging van relationele databanken, maar kan in bepaalde contexten er naast bestaan~\autocite{Khan2023}.
+\textcite{Khan2023} analyseerden 142 studies uit de periode 2000--2022 die SQL- en NoSQL-databanken vergelijken op het vlak van prestaties en architectuur. Volgens hun conclusie is \textbf{geen van beide in het algemeen beter}. De behoeften van een organisatie bepalen welke keuze geschikt is en die is niet altijd eenvoudig. NoSQL-databanken zijn het meest geschikt voor de analyse van grote hoeveelheden data, terwijl SQL-databanken beter passen bij transactionele toepassingen (OLTP). NoSQL is volgens de auteurs dan ook geen vervanging van relationele databanken, maar kan in bepaalde contexten ernaast bestaan~\autocite{Khan2023}.
 
-In één van de besproken studies presteerde MySQL beter bij kleine datasets en eenvoudige queries, MongoDB bij grote datasets en complexe queries~\autocite{Khan2023}. Welke databank het best presteert, hangt af van de datavolume en het soort queries. Daarom moet de vergelijking gebeuren met de data en queries van NextSDS zelf.
+In één van de besproken studies presteerde MySQL beter bij kleine datasets en eenvoudige queries, MongoDB bij grote datasets en complexe queries~\autocite{Khan2023}. Welke databank het best presteert, hangt af van het datavolume en het soort queries. Daarom moet de vergelijking gebeuren met \textbf{de data en queries van NextSDS zelf}.
 
 %---------- Methodologie ------------------------------------------------------
 \section{Methodologie}%
