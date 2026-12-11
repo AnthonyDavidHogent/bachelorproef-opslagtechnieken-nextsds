@@ -312,7 +312,7 @@ Bij NextSDS wordt dit model al gedeeltelijk toegepast. Vanwege trage performanti
   \label{tab:hybride-metingen}
 \end{table}
 
-Deze verbetering is gedeeltelijk verklaarbaar uit de manier waarop PostgreSQL grote \texttt{jsonb}-waarden opslaat en bevraagt (zie sectie~\ref{sec:literatuurstudie}). Maar voornaamlijk door het feit dat het \texttt{jsonb}-veld niet langer \emph{volledig} in het geheugen moet gebracht worden. Queries die enkele waarden uit het veld trekken kunnen nu rechtstreeks de velden lezen zonder dat het object doorzocht moet worden.
+Deze verbetering is gedeeltelijk verklaarbaar uit de manier waarop PostgreSQL grote \texttt{jsonb}-waarden opslaat en bevraagt (zie sectie~\ref{subsec:jsonb-prestaties}). Maar voornaamlijk door het feit dat het \texttt{jsonb}-veld niet langer \emph{volledig} in het geheugen moet gebracht worden. Queries die enkele waarden uit het veld trekken kunnen nu rechtstreeks de velden lezen zonder dat het object doorzocht moet worden.
 
 Daarnaast past het model binnen de bestaande architectuur. De kennis van het team over PostgreSQL en de huidige applicatie blijft toepasselijk op het nieuwe model. Integratie vereist dus \textbf{aanzienlijk minder inspanning} dan een volledig genormaliseerd model of een documentdatabank, die beide een andere manier van werken en kennis vereisen.
 
