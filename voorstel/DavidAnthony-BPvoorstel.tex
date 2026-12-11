@@ -14,6 +14,9 @@
 % Tabellen exact op hun plaats in de tekst houden met [H]
 \usepackage{float}
 
+% Persoonlijke notities (note-veld) niet afdrukken in de bibliografie
+\AtEveryBibitem{\clearfield{note}}
+
 % Extra rek tussen woorden toelaten in de smalle kolommen, zodat lange
 % (samengestelde) woorden niet buiten de kantlijn lopen
 \setlength{\emergencystretch}{3em}
