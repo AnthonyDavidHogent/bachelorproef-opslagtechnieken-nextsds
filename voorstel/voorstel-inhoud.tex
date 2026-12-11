@@ -153,12 +153,12 @@ In één van de besproken studies presteerde MySQL beter bij kleine datasets en 
 % - gebruikte tools (hardware, software, diensten)
 % - tijdschatting + deliverables per fase
 
-Dit onderzoek is opgezet als een \emph{business case} met een vergelijkende studie en een proof-of-concept. Vanuit de huidige situatie bij NextSDS worden alternatieve opslagtechnieken geselecteerd, opgezet en onder gelijke omstandigheden met elkaar vergeleken. Op basis van de meetresultaten en een kostenanalyse wordt een onderbouwd advies geformuleerd met een eventueel integratieplan. Het onderzoek verloopt in 7 uitvoeringsfasen en loopt als volgt.
+Dit onderzoek is opgezet als een \emph{business case} met een vergelijkende studie en een proof-of-concept. Vanuit de huidige situatie bij NextSDS worden alternatieve opslagtechnieken geselecteerd, opgezet en onder gelijke omstandigheden met elkaar vergeleken. Op basis van de meetresultaten en een kostenanalyse wordt een onderbouwd advies geformuleerd met een eventueel integratieplan. Het onderzoek verloopt in vier fasen.
 
-\subsection{Analyse van de huidige situatie}%
+\subsection{Analyse en selectie van kandidaten}%
 \label{subsec:analyse}
 
-In de eerste fase wordt de huidige tabel \texttt{document\_index} grondig geanalyseerd. Daarbij worden de beperkingen en requirements in kaart gebracht, niet enkel vanuit de applicatie zelf, maar ook op het vlak van:
+In de eerste fase wordt de huidige tabel \texttt{document\_index}, de tabel die de veiligheidsinformatiebladen opslaat met een jsonb-veld, grondig geanalyseerd. Daarbij worden de beperkingen en requirements in kaart gebracht, niet enkel vanuit de applicatie zelf, maar ook op het vlak van:
 
 \begin{itemize}
   \item \textbf{aanpasbaarheid van de structuur:} hoe eenvoudig kunnen nieuwe velden of secties van een veiligheidsinformatieblad toegevoegd worden?
@@ -167,29 +167,14 @@ In de eerste fase wordt de huidige tabel \texttt{document\_index} grondig geanal
   \item \textbf{huidige problemen:} trage queries, te veel data per request, pagina's die te traag laden, memory overflow, \ldots
 \end{itemize}
 
-De requirements worden opgesteld samen met de ontwikkelaars van NextSDS en prioriteiten worden vastgesteld volgens de MoSCoW-methode.
+De requirements worden opgesteld samen met de ontwikkelaars van NextSDS en geprioriteerd volgens de MoSCoW-methode. Op basis daarvan worden de kandidaten geselecteerd. De voorlopige kandidaten zijn een \textbf{hybride PostgreSQL-model}, een volledig \textbf{genormaliseerd relationeel model} en een \textbf{documentdatabank}. Kandidaten die niet aan de \emph{must have}-requirements voldoen, vallen af. % TODO: lijst eventueel aanvullen na de analyse
 
-\textbf{Deliverable:} een beschrijving van de huidige situatie en een geprioriteerde lijst van functionele en niet-functionele requirements.
-
-\subsection{Selectie van kandidaten}%
-\label{subsec:kandidaten}
-
-Op basis van de requirements uit de analysefase worden opslagtechnieken geselecteerd die een mogelijke oplossing bieden. De voorlopige kandidaten zijn:
-
-\begin{itemize}
-  \item een \textbf{hybride PostgreSQL-model}
-  \item een volledig \textbf{genormaliseerd relationeel model}
-  \item een \textbf{documentdatabank}
-\end{itemize}
-
-Kandidaten die niet aan de \emph{must have}-requirements voldoen, vallen af. % TODO: lijst eventueel aanvullen na de analyse
-
-\textbf{Deliverable:} een oplijsting van kandidaten met motivatie rondom hun geschiktheid als mogelijke oplossingen.
+\textbf{Deliverable:} een geprioriteerde lijst van requirements en een gemotiveerde lijst van kandidaten.
 
 \subsection{Opstellen van de benchmark}%
 \label{subsec:benchmark}
 
-Om de kandidaten objectief te kunnen vergelijken, wordt een benchmark opgesteld. Hiervoor wordt een effectieve testdataset genomen vanuit de huidige databank van NextSDS. De datasets zullen ook andere grootheden aannemen om schaalbaarheid in betrekking te nemen, beginnend bij 1000 records en groeiend tot 5000 en 10000 records. Met de data zal een selectie van meetcriteria worden bepaald, zoals:
+Om de kandidaten objectief te kunnen vergelijken, wordt een benchmark opgesteld. Hiervoor wordt een effectieve testdataset genomen vanuit de huidige databank van NextSDS. Om de schaalbaarheid te meten, wordt de dataset in verschillende groottes gebruikt: 1000, 5000 en 10000 records. Met de data zal een selectie van meetcriteria worden bepaald, zoals:
 
 \begin{itemize}
   \item de uitvoeringstijd van queries
@@ -201,61 +186,21 @@ Om de kandidaten objectief te kunnen vergelijken, wordt een benchmark opgesteld.
 
 Om de betrouwbaarheid in stand te houden, wordt elke meting meerdere keren herhaald op dezelfde hardware.
 
-\textbf{Deliverable:} een testdataset en een bechmarkplan, bevattend de meetcriteria en de testomstandigheden.
+\textbf{Deliverable:} een testdataset en een benchmarkplan met de meetcriteria en de testomstandigheden.
 
-\subsection{Opzetten van de kandidaten}%
+\subsection{Opzetten en integratie van de kandidaten}%
 \label{subsec:opzet}
 
-Voor elke kandidaat wordt een proof-of-concept opgezet:
+Voor elke kandidaat wordt een proof-of-concept opgezet. Eerst wordt het schema ontworpen (tabellen of collecties, velden, datatypes, relaties of nesting, indexen, \ldots), daarna wordt de testdata naar dit schema gemapt en in de databank geladen. Vervolgens wordt elke kandidaat in een lokale instantie van de NextSDS-applicatie geïntegreerd, zodat de metingen in realistische omstandigheden gebeuren. In de applicatie wordt code toegevoegd om zaken zoals de laadtijd en de grootte van de responses te meten. Aan de kant van de databank gebeuren metingen met bijvoorbeeld \texttt{EXPLAIN ANALYZE} en \texttt{pg\_stat\_statements} voor PostgreSQL.
 
-\begin{enumerate}
-  \item het ontwerpen van het schema: tabellen of collecties, velden, datatypes, relaties of nesting, indexen, \ldots
-  \item het mappen van de testdata naar dit schema
-  \item het vullen (\emph{seeden}) van de databank met de testdata.
-\end{enumerate}
+\textbf{Deliverable:} een werkende opstelling per kandidaat met de scripts om deze te reproduceren, en de meetresultaten volgens het benchmarkplan.
 
-\textbf{Deliverable:} een werkende, gevulde opstelling per kandidaat, met de scripts om deze te reproduceren.
-
-\subsection{Integratie in de applicatie}%
-\label{subsec:integratie}
-
-Om metingen in realistische omstandigheden uit te voeren, worden de kandidaten in een lokale instantie van de NextSDS-applicatie ge\"{i}ntegreerd:
-
-\begin{enumerate}
-  \item requests worden gericht naar de kandidaat
-  \item in de applicatie wordt code toegevoegd om de benchmarkcriteria te meten, zoals: laadtijd, grootte van de responses, \ldots
-  \item aan de kant van de databank worden metingen uitgevoerd, bijvoorbeeld met \texttt{EXPLAIN ANALYZE} en \texttt{pg\_stat\_statements} voor PostgreSQL.
-\end{enumerate}
-
-\textbf{Deliverable:} meetresultaten van alle kandidaten volgens het benchmarkplan.
-
-\subsection{Vergelijking}%
+\subsection{Vergelijking en advies}%
 \label{subsec:vergelijking}
 
-Alle meetresultaten worden verzameld en geanalyseerd. De resultaten worden afgetoetst volgens statistische methodes om te valideren dat de verschillen aanzienlijk zijn. De resultaten worden visueel voorgesteld in grafieken en tabellen, zodat de vergelijking duidelijk wordt. 
+Alle meetresultaten worden verzameld, statistisch getoetst om te valideren dat de verschillen aanzienlijk zijn en voorgesteld in grafieken en tabellen. Naast prestaties wordt per kandidaat ook de totale kost in rekening genomen. Dit is niet enkel financieel (bv.\ hosting en licenties), maar ook de complexiteit van de integratie in de bestaande applicatie en het risico op verouderde technologie. Op basis hiervan wordt een onderbouwd advies geformuleerd voor NextSDS. Enkel als een kandidaat haalbaar is en een duidelijke verbetering biedt, wordt een plan opgesteld om die stapsgewijs in productie te integreren.
 
-\textbf{Deliverable:} een analyse van de resultaten met ondersteunende visualisaties.
-
-\subsection{Kostenanalyse}%
-\label{subsec:kosten}
-
-Naast prestaties wordt per kandidaat ook de totale kost in betrekking genomen. Dit is niet enkel financieel (bv.\ hosting en licenties), maar omvat ook:
-
-\begin{itemize}
-  \item de complexiteit van de integratie in de bestaande applicatie
-  \item het risico op verouderde of niet langer ondersteunde technologie
-\end{itemize}
-
-Samen met de resultaten van de vergelijking kan er een advies onderbouwd en gepresenteerd worden aan NextSDS.
-
-\textbf{Deliverable:} een kosten-batenanalyse en een onderbouwd advies.
-
-\subsection{Integratieplan}%
-\label{subsec:integratieplan}
-
-Enkel als het onderzoek vaststelt dat een kandidaat haalbaar is en een duidelijke verbetering biedt, kan een plan worden opgesteld om deze oplossing stapsgewijs in de productieomgeving van NextSDS te integreren.
-
-\textbf{Deliverable:} een integratieplan.
+\textbf{Deliverable:} een analyse van de resultaten met visualisaties, een kosten-batenanalyse en een onderbouwd advies, eventueel aangevuld met een integratieplan.
 
 \subsection{Tijdschatting}%
 \label{subsec:tijdschatting}
@@ -266,14 +211,11 @@ Enkel als het onderzoek vaststelt dat een kandidaat haalbaar is en een duidelijk
     \toprule
     \textbf{Fase}                       & \textbf{Duur} \\
     \midrule
-    Analyse van de huidige situatie     & 2 weken \\
-    Selectie van kandidaten             & 1 week \\
-    Opstellen van de benchmark          & 1 week \\
-    Opzetten van de kandidaten          & 3 weken \\
-    Integratie in de applicatie         & 2 weken \\
-    Vergelijking                        & 1 week \\
-    Kostenanalyse en advies             & 1 week \\
-    Integratieplan (optioneel)          & 1 week \\
+    Analyse en selectie        & 3 weken \\
+    Opstellen benchmark        & 1 week \\
+    Opzet en integratie        & 5 weken \\
+    Vergelijking en advies     & 2 weken \\
+    Integratieplan (optioneel) & 1 week \\
     \bottomrule
   \end{tabular}
   \caption{Voorlopige tijdschatting per fase.}
